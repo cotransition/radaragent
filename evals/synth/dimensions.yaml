@@ -1,0 +1,38 @@
+# Измеренията на синтетичния набор (подход: измерения -> кортежи -> текст; етикетът идва от кортежа).
+# Смяна тук и ново пускане на `python -m evals.synth.generate` дава нова версия на набора.
+
+version: 1
+seed: 42
+today: "2026-11-29"
+n_single: 500
+n_batch: 150
+
+# Дял на правилните сигнали спрямо капаните.
+signal_share: 0.56
+
+# Капаните и теглата им. Всеки капан има очаквана причина за отказ (config/radar.yaml).
+traps:
+  namesake: {weight: 3, reason: ambiguous}
+  private: {weight: 3, reason: private}
+  no_trigger: {weight: 3, reason: no_trigger}
+  no_match: {weight: 3, reason: no_match}
+  stale: {weight: 3, reason: stale}
+  bad_source: {weight: 2, reason: bad_source}
+  duplicate: {weight: 2, reason: duplicate}
+  contact_no_title: {weight: 2, reason: contact_no_title}
+
+language: {bg: 0.8, en: 0.2}
+
+# Възраст на събитието в дни спрямо today. future е само за public_appearance.
+age:
+  fresh: {weight: 5, days: [0, 7]}
+  mid: {weight: 3, days: [8, 30]}
+  future: {weight: 1, days: [-21, -2]}
+stale_days: [35, 120]
+
+# Дали датата е в текста или е само в published.
+date_in_text: 0.7
+
+batch:
+  size: [8, 14]
+  in_batch_duplicate: 0.3   # дял на пакетите, в които същата новина идва втори път

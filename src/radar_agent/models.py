@@ -95,7 +95,7 @@ class Classification(BaseModel):
     )
     event_date: str | None = Field(None, description="YYYY-MM-DD of the event, or null if unknown")
     evidence: str = Field("", description="Short quote from the news, max 25 words")
-    confidence: float = Field(0.5, ge=0, le=1)
+    confidence: float = Field(..., ge=0, le=1, description="0.0-1.0, required; below 0.6 the answer goes to a person")
 
 
 class SignalText(BaseModel):
@@ -124,6 +124,7 @@ class RadarResult(BaseModel):
     event_id: str | None = None
     decision: Decision
     reject_reason: str | None = None
+    escalated: bool = False  # waits for a person (review queue), see SPEC.md
     trigger: str | None = None
     subject_type: SubjectType | None = None
     subject_id: str | None = None
@@ -137,6 +138,8 @@ class RadarResult(BaseModel):
     candidates: list[Candidate] = Field(default_factory=list)
     log_signal_args: dict | None = None
     written: bool = False
+    events: list[dict] = Field(default_factory=list)  # trace events of this run (docs/05-trace-model.md)
+    error: str | None = None  # the run failed for this event (the batch goes on)
 
 
 def _tags(custom: dict) -> set[str]:

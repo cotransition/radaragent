@@ -109,7 +109,7 @@ class HeuristicBrain:
         m = _DATE.search(event.text)
         return Classification(
             decision="accept", contact_id=contact_id, company_id=company_id, trigger=trigger,
-            event_date=m.group(1) if m else event.published, evidence=event.title[:150], confidence=0.5,
+            event_date=m.group(1) if m else event.published, evidence=event.title[:150], confidence=0.7,
         )
 
     @staticmethod

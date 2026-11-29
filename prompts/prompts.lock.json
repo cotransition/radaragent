@@ -1,0 +1,22 @@
+{
+ "classify": {
+  "sha": "a98b88d9b866",
+  "version": 1
+ },
+ "judges/call_reason_judge": {
+  "sha": "f46fe5100cbb",
+  "version": 1
+ },
+ "judges/decision_judge": {
+  "sha": "8729f75d1b32",
+  "version": 1
+ },
+ "synth/news_writer": {
+  "sha": "c3ef57acc478",
+  "version": 1
+ },
+ "write_signal": {
+  "sha": "9420193c9ab1",
+  "version": 1
+ }
+}

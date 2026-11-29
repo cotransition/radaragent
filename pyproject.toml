@@ -18,6 +18,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+langfuse = ["langfuse>=3"]
+fake-crm = ["uvicorn>=0.30"]
 
 [project.scripts]
 radar = "radar_agent.cli:main"

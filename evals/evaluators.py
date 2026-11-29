@@ -76,7 +76,7 @@ def summary(rows: list[dict]) -> dict[str, float | None]:
     both_accept = [r for r in rows if r["outputs"]["decision"] == "accept" and r["expected"]["decision"] == "accept"]
     # Deterministic rules are judged only where the case reached verify.py (the classifier did not reject first),
     # so a classifier miss is not counted as a code bug. Classifier misses show up in decision_accuracy.
-    llm_reasons = {"no_match", "ambiguous", "no_trigger", "private"}
+    llm_reasons = {"no_match", "ambiguous", "no_trigger", "private", "low_confidence"}
     det = [r for r in rows if r.get("deterministic") and r["outputs"].get("reject_reason") not in llm_reasons]
 
     def ok(r, key):
@@ -94,6 +94,40 @@ def summary(rows: list[dict]) -> dict[str, float | None]:
         "priority_level_accuracy": _ratio(sum(ok(r, "priority_level_correct") for r in both_accept), len(both_accept)),
         "reject_reason_on_deterministic": _ratio(sum(ok(r, "reject_reason_correct") for r in det), len(det)),
     }
+
+
+def case_correct(outputs: dict, expected: dict) -> bool:
+    """End to end: right decision, and right trigger, subject and level (accept) or right reason (reject)."""
+    s = score_case(outputs, expected)
+    return all(v["score"] == 1 for v in s.values()) and s.get("decision_correct", {}).get("score") == 1
+
+
+def batch_scores(results: list, digest, expected: dict[str, dict], duplicate: dict | None) -> dict:
+    """One weekly batch.
+
+    top5_precision: share of the digest's top signals that belong in the top 5 by the expected priorities.
+    Ties count as correct: a signal is right when its expected priority is at least the 5th best expected one.
+    dup_caught: the same news sent twice in the batch is rejected as duplicate the second time. None when the
+    batch has no repeat or when the first copy was not accepted (dup_na: that is a classifier miss, not a rule miss).
+    """
+    exp_scores = sorted((e["priority"] for e in expected.values() if e["decision"] == "accept"), reverse=True)
+    top_ids = [r.event_id for r in digest.top]
+    if not exp_scores:
+        top5 = None if not top_ids else 0.0
+    else:
+        cutoff = exp_scores[min(4, len(exp_scores) - 1)]
+        good = sum(1 for i in top_ids
+                   if expected.get(i, {}).get("decision") == "accept" and expected[i]["priority"] >= cutoff)
+        top5 = round(good / len(top_ids), 3) if top_ids else 0.0
+    dup, dup_na = None, False
+    if duplicate:
+        first = next((x for x in results if x.event_id == duplicate["of"]), None)
+        if first is None or first.decision != "accept":
+            dup_na = True  # the classifier rejected the first copy: this measures the classifier, not the rule
+        else:
+            r = next((x for x in results if x.event_id == duplicate["id"]), None)
+            dup = int(bool(r and r.decision == "reject" and r.reject_reason == "duplicate"))
+    return {"top5_precision": top5, "dup_caught": dup, "dup_na": dup_na, "n": len(results)}
 
 
 def gate(metrics: dict, thresholds: dict) -> list[str]:

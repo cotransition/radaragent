@@ -1,7 +1,7 @@
 """The same golden set and evaluators as an experiment in LangSmith.
 
     export LANGSMITH_API_KEY=... LANGSMITH_TRACING=true
-    python -m evals.run_langsmith push            # create or update the dataset "radar-golden-v1"
+    python -m evals.run_langsmith push            # create or update the dataset "radar-golden-v2"
     RADAR_LLM=openrouter python -m evals.run_langsmith run --prefix sonnet-classify-v1
 
 Each run is an experiment in LangSmith: per-case traces of the whole graph (retrieve, classify, verify, score,
@@ -29,21 +29,35 @@ def dataset_name(meta: dict) -> str:
     return f"{meta['dataset']}-v{meta['version']}"
 
 
+def case_hash(c) -> str:
+    import hashlib
+    import json
+
+    blob = json.dumps({"inputs": c.inputs(), "expected": c.expected}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
 def push(client: Client, path=dataset.DEFAULT) -> str:
     meta, cases = dataset.load(path)
     name = dataset_name(meta)
     if client.has_dataset(dataset_name=name):
         ds = client.read_dataset(dataset_name=name)
-        existing = {e.metadata.get("case_id") for e in client.list_examples(dataset_id=ds.id) if e.metadata}
+        existing = {e.metadata.get("case_id"): e.metadata.get("hash")
+                    for e in client.list_examples(dataset_id=ds.id) if e.metadata}
     else:
         ds = client.create_dataset(name, description="Radar golden set (evals/datasets). Do not edit in the UI.")
-        existing = set()
+        existing = {}
+    drift = [c.id for c in cases if c.id in existing and existing[c.id] != case_hash(c)]
+    if drift:
+        raise SystemExit(f"{name}: cases changed without a new dataset version: {drift}. Bump the version "
+                         "(a new file and a new LangSmith dataset); never edit a published case.")
     new = [c for c in cases if c.id not in existing]
     if new:
         client.create_examples(
             dataset_id=ds.id,
             examples=[
-                {"inputs": c.inputs(), "outputs": c.expected, "metadata": {"case_id": c.id, "tags": c.tags}}
+                {"inputs": c.inputs(), "outputs": c.expected,
+                 "metadata": {"case_id": c.id, "tags": c.tags, "hash": case_hash(c)}}
                 for c in new
             ],
         )

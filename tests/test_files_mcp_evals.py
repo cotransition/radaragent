@@ -41,7 +41,7 @@ def test_no_long_dashes_in_text_files():
     bad = []
     for path in [*ROOT.glob("prompts/**/*.md"), *ROOT.glob("rubrics/*"), *ROOT.glob("config/*"),
                  *ROOT.glob("docs/*.md"), ROOT / "README.md", *ROOT.glob("evals/datasets/*")]:
-        if path.is_file() and ("—" in path.read_text() or "–" in path.read_text()):
+        if path.is_file() and any(ch in path.read_text() for ch in ("\u2014", "\u2013")):
             bad.append(str(path))
     assert bad == []
 
@@ -155,7 +155,7 @@ def test_mcp_snapshot_pages_and_maps_rows():
             return {"total": 1, "rows": [{"id": "p1", "name": "Ана", "title": "CTO", "company_id": "c1",
                                           "relationship": "A", "custom": {}}]}
         if tool == "list_signals":
-            return {"rows": [{"id": 9, "source_url": "https://a.bg/x", "company_id": "c1",
+            return {"rows": [{"id": 9, "source_url": "https://a.example.bg/x", "company_id": "c1",
                               "found_at": "2026-11-20T10:00:00Z"}]}
         raise AssertionError(tool)
 

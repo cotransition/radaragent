@@ -50,7 +50,7 @@ def test_future_date_counts_as_fresh():
 
 
 def test_company_signal_takes_best_contact(snap):
-    # Нова Финтех: Ивана (Power A, B) beats Стефан (C)
+    # Новалис Финтех: Ивана (Power A, B) beats Стефан (C)
     p = score(snap=snap, trigger_code="hiring_growth", event_date="2026-11-18", contact_id=None,
               company_id="co-nova", today=T)
     assert p.contact_id == "ct-ivana-petrova"

@@ -17,6 +17,7 @@ import json
 from collections.abc import Awaitable, Callable
 from datetime import date, timedelta
 
+from .. import permissions, tracing
 from ..models import Company, Contact, ExistingSignal
 from .base import CrmPort, CrmSnapshot
 
@@ -24,8 +25,7 @@ ToolCaller = Callable[[str, dict], Awaitable[dict]]
 PAGE = 200  # MAX_ROWS in the CRM (lib/mcp/errors.ts)
 
 
-class CrmReadOnlyError(RuntimeError):
-    pass
+CrmReadOnlyError = permissions.PermissionDenied  # kept for callers of the first version
 
 
 def http_tool_caller(url: str, token: str) -> ToolCaller:
@@ -88,9 +88,16 @@ class McpCrm(CrmPort):
 
     @classmethod
     def over_http(cls, url: str, token: str | None, **kw) -> McpCrm:
+        if not url:
+            raise ValueError("CRM_MCP_URL is missing (the CRM MCP address; it is not stored in this public repo)")
         if not token:
             raise ValueError("CRM_MCP_TOKEN is missing (a personal key crm_..., created in the CRM profile)")
         return cls(http_tool_caller(url, token), **kw)
+
+    async def _guarded(self, tool: str, args: dict) -> dict:
+        """Every CRM call: risk tier check first (permissions.py), then a tool span in the trace."""
+        permissions.authorize(tool, args, write_enabled=self.write)
+        return await tracing.tool_span(tool)(self._call)(tool, args)
 
     def snapshot(self) -> CrmSnapshot:
         if self._snap is None:
@@ -116,7 +123,7 @@ class McpCrm(CrmPort):
         rows: list[dict] = []
         offset = 0
         while True:
-            page = await self._call(tool, {**args, "limit": PAGE, "offset": offset})
+            page = await self._guarded(tool, {**args, "limit": PAGE, "offset": offset})
             batch = page.get("rows") or page.get("items") or []
             rows += batch
             total = page.get("total")
@@ -125,19 +132,15 @@ class McpCrm(CrmPort):
                 return rows
 
     def log_signal(self, args: dict) -> dict:
-        if not self.write:
-            raise CrmReadOnlyError("log_signal needs --write")
-        return asyncio.run(self._call("log_signal", args))
+        return asyncio.run(self._guarded("log_signal", args))
 
     def mark_checked(self, contact_ids: list[str], company_ids: list[str]) -> dict:
-        if not self.write:
-            raise CrmReadOnlyError("mark_checked needs --write")
         args = {}
         if contact_ids:
             args["contact_ids"] = contact_ids
         if company_ids:
             args["company_ids"] = company_ids
-        return asyncio.run(self._call("mark_checked", args))
+        return asyncio.run(self._guarded("mark_checked", args))
 
 
 def company_from_row(r: dict) -> Company:

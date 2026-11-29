@@ -2,8 +2,8 @@
 
 This is the RAG step of the radar. It is lexical on purpose (names are proper nouns; embeddings blur them):
 - both the text and the CRM names are normalised (lower case, no punctuation, no legal suffixes),
-- Cyrillic is transliterated to Latin with the Bulgarian streamlined system, so "Nova Fintech" finds
-  "Нова Финтех АД" (alias or not) and "Petar Iliev" finds "Петър Илиев",
+- Cyrillic is transliterated to Latin with the Bulgarian streamlined system, so "Novalis Fintech" finds
+  "Новалис Финтех АД" (alias or not) and "Petar Iliev" finds "Петър Илиев",
 - a name matches only as a whole-word phrase.
 
 Same name is not proof. Retrieval returns candidates; the classify step decides (and may reject as ambiguous).

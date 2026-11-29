@@ -10,44 +10,164 @@
     {
       "id": "RA-001",
       "title": "Skeleton: graph, prompts, rubrics, config, demo CRM, golden set v1, baseline, MCP adapter",
-      "wave": 1, "lane": "agent", "owner": "agent", "status": "done", "depends_on": [],
-      "done_when": ["pytest green", "python -m evals.run_local runs with the baseline", "McpCrm tested against scripts/fake_crm_mcp.py"]
+      "wave": 1,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "done",
+      "depends_on": [],
+      "done_when": [
+        "pytest green",
+        "python -m evals.run_local runs with the baseline",
+        "McpCrm tested against scripts/fake_crm_mcp.py"
+      ]
+    },
+    {
+      "id": "RA-008",
+      "title": "Course module 1 gaps: SPEC.md, risk tiers and escalation in code, trace events and prompt lock, Langfuse option, fictional world, synthetic set (500 + 150 batches), smoke report, error analysis",
+      "wave": 1,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "done",
+      "depends_on": [
+        "RA-001"
+      ],
+      "done_when": [
+        "pytest green",
+        "python -m evals.smoke runs 500 cases and 150 batches without errors",
+        "public-repo guard test green"
+      ]
     },
     {
       "id": "RA-002",
       "title": "Owner: put OPENROUTER_API_KEY and LANGSMITH_API_KEY in the environment (cloud session or local .env)",
-      "wave": 2, "lane": "owner", "owner": "owner", "status": "todo", "depends_on": ["RA-001"],
-      "done_when": ["keys available to agent sessions, never in the repo"]
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "status": "todo",
+      "depends_on": [
+        "RA-001"
+      ],
+      "done_when": [
+        "keys available to agent sessions, never in the repo"
+      ]
     },
     {
       "id": "RA-003",
       "title": "First LLM run on golden v1, compare with the baseline, fix prompts until the gate passes",
-      "wave": 2, "lane": "agent", "owner": "agent", "status": "todo", "depends_on": ["RA-002"],
-      "done_when": ["report in evals/reports with LLM vs baseline", "gate PASS", "prompt versions bumped where changed"]
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-002"
+      ],
+      "done_when": [
+        "report in evals/reports with LLM vs baseline",
+        "gate PASS",
+        "prompt versions bumped where changed"
+      ]
     },
     {
       "id": "RA-004",
       "title": "LangSmith: push dataset, run experiments for 2-3 models, pick one on accuracy and cost",
-      "wave": 2, "lane": "agent", "owner": "agent", "status": "todo", "depends_on": ["RA-003"],
-      "done_when": ["experiments visible in LangSmith", "decision with numbers in docs/decisions.md"]
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-003"
+      ],
+      "done_when": [
+        "experiments visible in LangSmith",
+        "decision with numbers in docs/decisions.md"
+      ]
     },
     {
       "id": "RA-005",
       "title": "Owner: label 30 signals with rubrics/call_reason.yaml to calibrate the judge",
-      "wave": 2, "lane": "owner", "owner": "owner", "status": "todo", "depends_on": ["RA-003"],
-      "done_when": ["labels in evals/datasets/judge_labels_v1.yaml", "agreement per blocking criterion reported"]
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "status": "todo",
+      "depends_on": [
+        "RA-003"
+      ],
+      "done_when": [
+        "labels in evals/datasets/judge_labels_v1.yaml",
+        "agreement per blocking criterion reported"
+      ]
     },
     {
       "id": "RA-006",
       "title": "Owner: create a read-only CRM key (crm_...) for the agent",
-      "wave": 3, "lane": "owner", "owner": "owner", "status": "todo", "depends_on": ["RA-001"],
-      "done_when": ["radar crm-check prints real counts"]
+      "wave": 3,
+      "lane": "owner",
+      "owner": "owner",
+      "status": "todo",
+      "depends_on": [
+        "RA-001"
+      ],
+      "done_when": [
+        "radar crm-check prints real counts"
+      ]
     },
     {
       "id": "RA-007",
       "title": "Dry run on real news against the real CRM; every miss becomes a case in golden v2",
-      "wave": 3, "lane": "agent", "owner": "agent", "status": "todo", "depends_on": ["RA-004", "RA-006"],
-      "done_when": ["golden_v2.yaml with at least 30 real cases"]
+      "wave": 3,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-004",
+        "RA-006"
+      ],
+      "done_when": [
+        "golden_v2.yaml with at least 30 real cases"
+      ]
+    },
+    {
+      "id": "RA-009",
+      "title": "Regenerate the synthetic set with --llm (natural text) and rerun smoke for baseline and LLM",
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-002"
+      ],
+      "done_when": [
+        "synthetic_v1_llm.jsonl committed",
+        "smoke reports for heuristic and LLM compared in docs/03-evals.md"
+      ]
+    },
+    {
+      "id": "RA-010",
+      "title": "Owner: first error analysis session on 50 rows of the LLM run (open coding, then categories)",
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "status": "todo",
+      "depends_on": [
+        "RA-003"
+      ],
+      "done_when": [
+        "filled sheet kept locally",
+        "counts from evals.error_analysis.summarize in docs/03-evals.md",
+        "new fictional golden cases for the top failure mode"
+      ]
+    },
+    {
+      "id": "RA-011",
+      "title": "Owner: decide whether the repo stays public (trigger catalog and priority weights are visible; the CRM MCP address is in git history, commit 9a2d80a)",
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "status": "todo",
+      "depends_on": [],
+      "done_when": [
+        "decision in docs/decisions.md"
+      ]
     }
   ]
 }

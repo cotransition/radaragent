@@ -6,13 +6,15 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .. import permissions, tracing
 from ..models import Company, Contact, ExistingSignal
 from .base import CrmPort, CrmSnapshot
 
 
 class FixtureCrm(CrmPort):
-    def __init__(self, path: Path, out_dir: Path | None = None):
+    def __init__(self, path: Path, out_dir: Path | None = None, *, write: bool = False):
         self.path = Path(path)
+        self.write = write
         self.out_dir = out_dir
         self._snap: CrmSnapshot | None = None
         self.written: list[dict] = []
@@ -33,6 +35,10 @@ class FixtureCrm(CrmPort):
         return self._snap
 
     def log_signal(self, args: dict) -> dict:
+        permissions.authorize("log_signal", args, write_enabled=self.write)
+        return tracing.tool_span("log_signal")(self._log_signal)(args)
+
+    def _log_signal(self, args: dict) -> dict:
         record = {**args, "logged_at": datetime.now(UTC).isoformat()}
         self.written.append(record)
         if self.out_dir:
@@ -42,5 +48,6 @@ class FixtureCrm(CrmPort):
         return {"id": f"fixture-{len(self.written)}", "duplicate": False}
 
     def mark_checked(self, contact_ids: list[str], company_ids: list[str]) -> dict:
+        permissions.authorize("mark_checked", {}, write_enabled=self.write)
         self.checked.append((contact_ids, company_ids))
         return {"contacts": len(contact_ids), "companies": len(company_ids)}

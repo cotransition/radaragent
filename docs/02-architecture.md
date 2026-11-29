@@ -3,15 +3,16 @@
 ## Граф (LangGraph)
 
 ```
-START -> retrieve -> classify -> verify -> score -> write -> commit -> END
-                        |           |
-                        +-----------+-> reject -> END
+START -> retrieve -> classify -> gate -> verify -> score -> write -> commit -> END
+                                  |        |
+                                  +--------+-> reject -> END
 ```
 
 | Възел | Модул | LLM? | Изход |
 |---|---|---|---|
 | retrieve | `retrieval.py` | не | кандидати от CRM-а (контакти и компании) |
 | classify | `llm.py` + `prompts/classify.md` | да | субект, тригер, дата или отказ |
+| gate | `graph.py` | не | запис извън кандидатите -> `no_match`; увереност под прага -> `low_confidence` (ескалация) |
 | verify | `verify.py` | не | причина за отказ или нищо |
 | score | `priority.py` | не | точки и ниво P1/P2/P3 |
 | write | `llm.py` + `prompts/write_signal.md` | да | title, call_reason, opening_line |
@@ -23,6 +24,15 @@ START -> retrieve -> classify -> verify -> score -> write -> commit -> END
 Отказите на LLM-а (`no_match`, `ambiguous`, `no_trigger`, `private`) спират графа преди verify. Отказите на
 кода (`bad_source`, `stale`, `duplicate`, `contact_no_title`, `unknown_trigger`, `applies_to_mismatch`,
 `missing_date`) спират преди score. Отхвърлена новина не харчи токени за писане.
+
+## Права, ескалация, пакети
+
+- Нивата на риск на инструментите (read, write, forbidden) са в `permissions.py` и важат за двата CRM порта.
+  Договорът е в `SPEC.md`.
+- Ескалация: `ambiguous` и `low_confidence` не се записват, а отиват в `out/review_queue.jsonl`.
+- `Radar.run_batch` пуска седмичен пакет: същата новина втори път в пакета е `duplicate`; накрая
+  `digest.py` прави резюмето (топ 5, за преглед, отказани).
+- Трасировки: `tracing.py`, схемата е в `docs/05-trace-model.md`.
 
 ## Мозък: LLM или евристика
 
@@ -37,7 +47,7 @@ START -> retrieve -> classify -> verify -> score -> write -> commit -> END
 
 Радарът чете CRM-а веднъж на цикъл (snapshot): компании, контакти, сигналите от последните 30 дни.
 Retrieval е лексикален: имената са собствени имена, embeddings ги размиват. Текстът и имената се нормализират
-(без правна форма, малки букви) и кирилицата се транслитерира, така "Nova Fintech" намира "Нова Финтех АД".
+(без правна форма, малки букви) и кирилицата се транслитерира, така "Novalis Fintech" намира "Новалис Финтех АД".
 Съвпадение на име не е доказателство: classify решава и може да откаже като `ambiguous`.
 
 Следваща стъпка (фаза 2): контекст от бележките и активностите в CRM-а за кандидатите, за да различава
@@ -45,7 +55,7 @@ Retrieval е лексикален: имената са собствени име
 
 ## Договорът с CRM-а (MCP)
 
-Адрес: `https://cotransitioncrm.vercel.app/api/mcp` (Streamable HTTP), ключ `Authorization: Bearer crm_...`.
+Адрес: от `CRM_MCP_URL` (Streamable HTTP; адресът е в документацията на CRM-а и не се пази в това публично репо), ключ `Authorization: Bearer crm_...`.
 
 | Инструмент | Ползва се за | Режим |
 |---|---|---|
@@ -65,7 +75,7 @@ Retrieval е лексикален: имената са собствени име
 
 С `LANGSMITH_TRACING=true` всяко пускане е trace: графът и всеки възел като span, с промпта (`name@vN`) и
 модела в metadata. Evals в LangSmith (`evals/run_langsmith.py`) са експерименти върху dataset-а
-`radar-golden-v1`, сравними един до друг.
+`radar-golden-v2`, сравними един до друг.
 
 ## Структура
 
@@ -74,7 +84,10 @@ config/        triggers.yaml, priority.yaml, radar.yaml
 prompts/       classify.md, write_signal.md, judges/
 rubrics/       decision.yaml, call_reason.yaml
 src/radar_agent/
-  graph.py     LangGraph графът
+  graph.py     LangGraph графът (Radar: run, run_batch)
+  permissions.py нивата на риск
+  tracing.py   събития, tool spans, Langfuse
+  digest.py    седмичното резюме
   retrieval.py RAG по CRM snapshot-а
   verify.py    правилата в код
   priority.py  формулата за приоритет
@@ -82,6 +95,10 @@ src/radar_agent/
   crm/         CrmPort, FixtureCrm, McpCrm
   sources.py   входяща кутия, URL
   cli.py       radar run | url | crm-check
-evals/         dataset.py, evaluators.py, judge.py, run_local.py, run_langsmith.py, datasets/, thresholds.yaml
-scripts/       fake_crm_mcp.py
+evals/         dataset.py, evaluators.py, judge.py, run_local.py, run_langsmith.py, smoke.py, datasets/, thresholds.yaml
+  synth/       world.py, dimensions.yaml, templates.yaml, generate.py, rewrite.py
+  error_analysis/ README.md, failure_modes.yaml, sample.py, summarize.py
+data/world/    facts.yaml и crm.json на измисления свят
+infra/langfuse/ self-hosted Langfuse с ClickHouse
+scripts/       fake_crm_mcp.py, lock_prompts.py
 ```

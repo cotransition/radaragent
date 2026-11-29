@@ -6,6 +6,8 @@ the evals before release (docs/03-evals.md).
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -39,9 +41,37 @@ class Prompt:
         return _PLACEHOLDER.sub(sub, self.body)
 
     @property
+    def sha(self) -> str:
+        """Content hash of the body: shows a change even when someone forgot to bump the version."""
+        return hashlib.sha256(self.body.encode("utf-8")).hexdigest()[:12]
+
+    @property
     def ref(self) -> str:
-        """Name and version, recorded in traces and eval metadata."""
-        return f"{self.name}@v{self.version}"
+        """Name, version and hash, recorded in traces and eval metadata (e.g. classify@v1+3f2a9c01b7de)."""
+        return f"{self.name}@v{self.version}+{self.sha}"
+
+
+LOCK = PROMPTS_DIR / "prompts.lock.json"
+
+
+def all_names() -> list[str]:
+    return sorted(str(p.relative_to(PROMPTS_DIR).with_suffix("")) for p in PROMPTS_DIR.rglob("*.md"))
+
+
+def lock_problems() -> list[str]:
+    """Prompts whose text changed without a version bump, or that are missing from the lock."""
+    lock = json.loads(LOCK.read_text(encoding="utf-8")) if LOCK.exists() else {}
+    problems = []
+    for name in all_names():
+        p = load(name)
+        entry = lock.get(name)
+        if entry is None:
+            problems.append(f"{name}: not in prompts.lock.json (run python scripts/lock_prompts.py)")
+        elif entry["sha"] != p.sha and entry["version"] == p.version:
+            problems.append(f"{name}: text changed but version is still {p.version}; bump version, then lock")
+        elif entry["sha"] != p.sha or entry["version"] != p.version:
+            problems.append(f"{name}: lock is out of date (run python scripts/lock_prompts.py)")
+    return problems
 
 
 @lru_cache

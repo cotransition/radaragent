@@ -15,6 +15,11 @@ blocked_source_hosts:
   - search.yahoo.com
   - news.google.com
 
+# Ескалация (SPEC.md): не се записва, отива в опашката за преглед от човек.
+escalation:
+  min_accept_confidence: 0.6      # прието от модела под този праг -> low_confidence
+  escalate_reasons: [ambiguous, low_confidence]
+
 # Причини за отказ. Една обща речник за графа, evals и отчетите.
 reject_reasons:
   no_match: Няма компания или контакт от CRM-а в новината
@@ -28,3 +33,5 @@ reject_reasons:
   applies_to_mismatch: Тригерът не се отнася за този вид запис (контакт или компания)
   duplicate: Същият източник вече е записан през последните 30 дни
   contact_no_title: Контактът няма длъжност в CRM-а (първо да се провери ролята)
+  low_confidence: Моделът не е достатъчно сигурен; за преглед от човек
+  error: Грешка при обработката (виж error и events в резултата)

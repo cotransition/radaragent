@@ -11,3 +11,4 @@ jobs:
       - run: .venv/bin/pytest -q
       # Baseline only (no key in CI yet): proves the pipeline and the code rules. The LLM gate runs with a key.
       - run: .venv/bin/python -m evals.run_local --no-gate --quiet
+      - run: .venv/bin/python -m evals.smoke --quiet

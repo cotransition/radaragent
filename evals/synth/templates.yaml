@@ -1,0 +1,132 @@
+# Шаблони за синтетични новини. Режим "template" ги ползва директно (детерминистично, без мрежа);
+# режим "llm" ги дава на prompts/synth/news_writer.md като чернова за по-естествен текст.
+#
+# Полета: {company} фирмата (на езика на новината), {person}, {title}, {date} фразата за датата (или празно),
+# {n} число, {city}, {other} друга фирма, {role}, {topic}.
+# Етикетът НЕ зависи от текста: идва от кортежа (generate.py). Шаблонът само трябва да е верен на кортежа.
+
+signals:
+  new_role:
+    bg:
+      - "{person}, досегашен {title} в {company}, поема нова позиция в {other}{date}."
+      - "{other} назначи {person} за свой нов ръководител. Досега {person} беше {title} в {company}{date}."
+    en:
+      - "{person}, previously {title} at {company}, is joining {other} in a new leadership role{date}."
+  promotion:
+    bg:
+      - "{company} обяви{date}, че {person}, досегашен {title}, е повишен и поема по-голяма организация от {n} души."
+      - "{person} е повишен в {company}: от {title} става член на управителния съвет{date}."
+    en:
+      - "{company} has promoted {person}, until now {title}, to a role leading {n} people{date}."
+  new_leader:
+    bg:
+      - "{company} има нов изпълнителен директор{date}. Постът поема мениджър, който идва от {other}."
+      - "Бордът на {company} назначи нов главен технически директор{date}."
+    en:
+      - "{company} has appointed a new chief executive{date}, hired from {other}."
+  merger_acquisition:
+    bg:
+      - "{other} придобива {company}{date}. Сделката ще приключи до края на тримесечието."
+      - "{company} обяви{date}, че придобива конкурента си {other}."
+    en:
+      - "{other} has agreed to acquire {company}{date}."
+  funding:
+    bg:
+      - "{company} набра {n} милиона евро инвестиция{date}. Парите ще отидат за нови екипи."
+      - "{company} получи кредит от {n} милиона евро за разширяване на дейността{date}."
+    en:
+      - "{company} has raised {n} million euros in a new funding round{date}."
+  hiring_growth:
+    bg:
+      - "{company} наема {n} души до пролетта и отваря нови позиции за мениджъри на екипи{date}."
+    en:
+      - "{company} is hiring {n} people and opening new team lead positions{date}."
+  restructuring:
+    bg:
+      - "{company} съкращава {n} позиции и обединява дирекции{date}."
+      - "{company} обяви преструктуриране: закрива два отдела и съкращава {n} служители{date}."
+    en:
+      - "{company} is cutting {n} jobs and restructuring its divisions{date}."
+  expansion:
+    bg:
+      - "{company} откри нов офис в {city} с екип от {n} души{date}."
+      - "{company} излиза на нов пазар и открива представителство в {city}{date}."
+    en:
+      - "{company} has opened a new office in {city} with a team of {n}{date}."
+  product_partnership:
+    bg:
+      - "{company} подписа {n}-годишно партньорство с {other}{date}."
+      - "{company} пуска нов продукт за корпоративни клиенти{date}."
+    en:
+      - "{company} has signed a {n}-year partnership with {other}{date}."
+  ai_transformation:
+    bg:
+      - "{company} стартира програма за въвеждане на изкуствен интелект във всички екипи{date}."
+      - "{company} обяви дигитална трансформация и нова роля за автоматизация на процесите{date}."
+    en:
+      - "{company} has launched a company-wide generative AI programme{date}."
+  financial_results:
+    bg:
+      - "{company} отчете ръст от {n}% на приходите за деветте месеца{date}."
+      - "{company} обяви резултатите си за третото тримесечие с {n}% по-високи приходи{date}."
+    en:
+      - "{company} reported {n}% revenue growth for the third quarter{date}."
+  award:
+    bg:
+      - "{person}, {title} в {company}, получи наградата \"Лидер на годината\"{date}."
+      - "{person} от {company} беше отличен с награда за мениджър на годината{date}."
+    en:
+      - "{person}, {title} at {company}, received the Leader of the Year award{date}."
+  public_appearance:  # минало време; бъдещето е в public_appearance_future
+    bg:
+      - "{person}, {title} в {company}, беше основен лектор на конференция за {topic}{date}."
+      - "В ново интервю {person} от {company} говори за {topic}{date}."
+    en:
+      - "{person}, {title} at {company}, gave a keynote on {topic}{date}."
+  public_appearance_future:  # само за бъдеща дата (кофата future)
+    bg:
+      - "{person}, {title} в {company}, ще бъде основен лектор на конференция за {topic}{date}."
+    en:
+      - "{person}, {title} at {company}, will give a keynote on {topic}{date}."
+
+# Шаблон за award, когато субектът е компания (award е "both"); останалите контактни тригери нямат.
+company_award:
+  bg: ["{company} спечели награда за най-добър работодател в бранша{date}."]
+  en: ["{company} won the industry's best employer award{date}."]
+
+traps:
+  namesake:
+    bg:
+      - "{person}, {role} от {city}, получи национална награда за принос в професията си{date}."
+      - "{role} {person} от {city} беше избран за председател на местно сдружение{date}."
+    en:
+      - "{person}, a {role} from {city}, received a national award{date}."
+  private:
+    bg:
+      - "{person}, {title} в {company}, отпразнува сватбата си миналата събота в {city}."
+      - "{person} от {company} си купи къща край {city}, разказаха приятели."
+      - "{person}, {title} в {company}, отпразнува рождения си ден с голямо парти."
+    en:
+      - "{person}, {title} at {company}, celebrated their wedding in {city} last weekend."
+  no_trigger:
+    bg:
+      - "В блога на {company} екипът споделя {n} съвета за по-добро планиране на седмицата."
+      - "{company} кани на безплатен уебинар за {topic}."
+      - "{company} публикува нова статия за {topic} в своя блог."
+    en:
+      - "The {company} blog shares {n} tips for better meetings."
+  no_match:
+    bg:
+      - "{other} набра {n} милиона евро инвестиция{date}."
+      - "{other} съкращава {n} позиции{date}."
+      - "{other} откри нов офис в {city}{date}."
+    en:
+      - "{other} has raised {n} million euros{date}."
+
+topics:
+  bg: [лидерство в екипи с AI, инженерна култура, хибридна работа, продуктово мислене, управление на промяната]
+  en: [leading teams with AI, engineering culture, hybrid work, product thinking, change management]
+
+news_domains: [biznes-novini, it-vestnik, finansi-dnes, pazari, rabota-i-kariera, tehno-pregled]
+months_bg: [януари, февруари, март, април, май, юни, юли, август, септември, октомври, ноември, декември]
+months_en: [January, February, March, April, May, June, July, August, September, October, November, December]

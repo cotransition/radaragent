@@ -2,7 +2,15 @@
 __pycache__/
 *.pyc
 .env
-out/
-evals/reports/*.json
+.env.*
+!.env.example
 .pytest_cache/
 .ruff_cache/
+
+# Публично репо: изходите от пускания и всичко от истинския CRM остават локално.
+out/
+private/
+evals/reports/*
+!evals/reports/.gitkeep
+evals/error_analysis/sheets/*
+!evals/error_analysis/sheets/.gitkeep

@@ -1,0 +1,1104 @@
+{
+ "_note": "Измислен свят за разработка и evals. Всички фирми, хора, сайтове и новини са измислени; имената са съставени от срички, домейните са .example. Съвпадение с реални лица или фирми е случайно.",
+ "companies": [
+  {
+   "id": "co-orbit",
+   "name": "Орбитека Софтуер ЕАД",
+   "aliases": [
+    "Orbiteka Software",
+    "Орбитека Софтуер"
+   ],
+   "website": "https://orbiteka.example.bg",
+   "industry": "Software",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20",
+    "result": 156
+   }
+  },
+  {
+   "id": "co-nova",
+   "name": "Новалис Финтех АД",
+   "aliases": [
+    "Novalis Fintech",
+    "Новалис Финтех"
+   ],
+   "website": "https://novalis.example.bg",
+   "industry": "Fintech",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-medivekta",
+   "name": "Медивекта Дистрибуция ООД",
+   "aliases": [
+    "Medivekta Distribution",
+    "Медивекта"
+   ],
+   "website": "https://medivekta.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20",
+    "result": 0
+   }
+  },
+  {
+   "id": "co-balkan",
+   "name": "Транслогика Балкан АД",
+   "aliases": [
+    "Translogika Balkan",
+    "Транслогика Балкан"
+   ],
+   "website": "https://translogika.example.bg",
+   "industry": "Logistics",
+   "open_deals": 0,
+   "custom": {
+    "result": 40
+   }
+  },
+  {
+   "id": "co-pharmalia",
+   "name": "Фармалия Плюс АД",
+   "aliases": [
+    "Pharmalia Plus",
+    "Фармалия Плюс"
+   ],
+   "website": "https://pharmalia.example.bg",
+   "industry": "Pharma",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-kairos",
+   "name": "Кайросика Анализ ООД",
+   "aliases": [
+    "Kairosika Analytics",
+    "Кайросика Анализ",
+    "Кайросика"
+   ],
+   "website": "https://kairosika.example.bg",
+   "industry": "Data and AI",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "co-synthesis",
+   "name": "Синтезия Банк АД",
+   "aliases": [
+    "Syntezia Bank",
+    "Синтезия Банк"
+   ],
+   "website": "https://syntezia.example.bg",
+   "industry": "Banking",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "co-w01",
+   "name": "Велента Медикал ЕАД",
+   "aliases": [
+    "Velenta Medical",
+    "Велента Медикал"
+   ],
+   "website": "https://velenta.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {
+    "result": 80
+   }
+  },
+  {
+   "id": "co-w02",
+   "name": "Дорария Софтуер АД",
+   "aliases": [
+    "Dorariya Software",
+    "Дорария Софтуер"
+   ],
+   "website": "https://dorariya.example.bg",
+   "industry": "Software",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm",
+    "result": 120
+   }
+  },
+  {
+   "id": "co-w03",
+   "name": "Зенонта Индъстрис АД",
+   "aliases": [
+    "Zenonta Industries",
+    "Зенонта Индъстрис"
+   ],
+   "website": "https://zenonta.example.bg",
+   "industry": "Manufacturing",
+   "open_deals": 1,
+   "custom": {}
+  },
+  {
+   "id": "co-w04",
+   "name": "Невивия Застраховане АД",
+   "aliases": [
+    "Neviviya Insurance",
+    "Невивия Застраховане"
+   ],
+   "website": "https://neviviya.example.bg",
+   "industry": "Insurance",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-w05",
+   "name": "Стелекса Софтуер ЕООД",
+   "aliases": [
+    "Steleksa Software",
+    "Стелекса Софтуер"
+   ],
+   "website": "https://steleksa.example.bg",
+   "industry": "Software",
+   "open_deals": 0,
+   "custom": {
+    "result": 25
+   }
+  },
+  {
+   "id": "co-w06",
+   "name": "Терерис Логистик ЕООД",
+   "aliases": [
+    "Tereris Logistics",
+    "Терерис Логистик"
+   ],
+   "website": "https://tereris.example.bg",
+   "industry": "Logistics",
+   "open_deals": 1,
+   "custom": {
+    "result": 156
+   }
+  },
+  {
+   "id": "co-w07",
+   "name": "Велекса Банк ЕООД",
+   "aliases": [
+    "Veleksa Bank",
+    "Велекса Банк"
+   ],
+   "website": "https://veleksa.example.bg",
+   "industry": "Banking",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-w08",
+   "name": "Борерис Медикал ООД",
+   "aliases": [
+    "Boreris Medical",
+    "Борерис Медикал"
+   ],
+   "website": "https://boreris.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm",
+    "result": 25
+   }
+  },
+  {
+   "id": "co-w09",
+   "name": "Коривия Банк ЕАД",
+   "aliases": [
+    "Koriviya Bank",
+    "Коривия Банк"
+   ],
+   "website": "https://koriviya.example.bg",
+   "industry": "Banking",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "co-w10",
+   "name": "Корура Банк ЕООД",
+   "aliases": [
+    "Korura Bank",
+    "Корура Банк"
+   ],
+   "website": "https://korura.example.bg",
+   "industry": "Banking",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm",
+    "result": 80
+   }
+  },
+  {
+   "id": "co-w11",
+   "name": "Стелерис Медикал ЕАД",
+   "aliases": [
+    "Steleris Medical",
+    "Стелерис Медикал"
+   ],
+   "website": "https://steleris.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "co-w12",
+   "name": "Невонта Фарма АД",
+   "aliases": [
+    "Nevonta Pharma",
+    "Невонта Фарма"
+   ],
+   "website": "https://nevonta.example.bg",
+   "industry": "Pharma",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "co-w13",
+   "name": "Коротек Медикал АД",
+   "aliases": [
+    "Korotek Medical",
+    "Коротек Медикал"
+   ],
+   "website": "https://korotek.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-w14",
+   "name": "Солонта Логистик ЕООД",
+   "aliases": [
+    "Solonta Logistics",
+    "Солонта Логистик"
+   ],
+   "website": "https://solonta.example.bg",
+   "industry": "Logistics",
+   "open_deals": 1,
+   "custom": {}
+  },
+  {
+   "id": "co-w15",
+   "name": "Равонта Индъстрис ЕАД",
+   "aliases": [
+    "Ravonta Industries",
+    "Равонта Индъстрис"
+   ],
+   "website": "https://ravonta.example.bg",
+   "industry": "Manufacturing",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-w16",
+   "name": "Боридия Телеком ЕООД",
+   "aliases": [
+    "Boridiya Telecom",
+    "Боридия Телеком"
+   ],
+   "website": "https://boridiya.example.bg",
+   "industry": "Telecom",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "co-w17",
+   "name": "Лумивия Медикал ООД",
+   "aliases": [
+    "Lumiviya Medical",
+    "Лумивия Медикал"
+   ],
+   "website": "https://lumiviya.example.bg",
+   "industry": "Medtech distribution",
+   "open_deals": 0,
+   "custom": {
+    "result": 80
+   }
+  },
+  {
+   "id": "co-w18",
+   "name": "Мирорикс Софтуер ЕАД",
+   "aliases": [
+    "Miroriks Software",
+    "Мирорикс Софтуер"
+   ],
+   "website": "https://miroriks.example.bg",
+   "industry": "Software",
+   "open_deals": 1,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "co-w19",
+   "name": "Равента Банк ООД",
+   "aliases": [
+    "Raventa Bank",
+    "Равента Банк"
+   ],
+   "website": "https://raventa.example.bg",
+   "industry": "Banking",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Farm"
+   }
+  },
+  {
+   "id": "co-w20",
+   "name": "Боротек Софтуер ЕАД",
+   "aliases": [
+    "Borotek Software",
+    "Боротек Софтуер"
+   ],
+   "website": "https://borotek.example.bg",
+   "industry": "Software",
+   "open_deals": 0,
+   "custom": {
+    "result": 120
+   }
+  },
+  {
+   "id": "co-w21",
+   "name": "Велура Застраховане ЕООД",
+   "aliases": [
+    "Velura Insurance",
+    "Велура Застраховане"
+   ],
+   "website": "https://velura.example.bg",
+   "industry": "Insurance",
+   "open_deals": 1,
+   "custom": {}
+  },
+  {
+   "id": "co-w22",
+   "name": "Теронис Застраховане ЕАД",
+   "aliases": [
+    "Teronis Insurance",
+    "Теронис Застраховане"
+   ],
+   "website": "https://teronis.example.bg",
+   "industry": "Insurance",
+   "open_deals": 0,
+   "custom": {
+    "result": 40
+   }
+  },
+  {
+   "id": "co-w23",
+   "name": "Велария Ритейл ЕООД",
+   "aliases": [
+    "Velariya Retail",
+    "Велария Ритейл"
+   ],
+   "website": "https://velariya.example.bg",
+   "industry": "Retail",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  }
+ ],
+ "contacts": [
+  {
+   "id": "ct-petar-iliev",
+   "name": "Петър Илиев",
+   "title": "CTO",
+   "company_id": "co-orbit",
+   "relationship": "A",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-ivana-petrova",
+   "name": "Ивана Петрова",
+   "title": "Директор \"Хора и култура\"",
+   "company_id": "co-nova",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-maria-koleva",
+   "name": "Мария Колева",
+   "title": "L&D мениджър",
+   "company_id": "co-medivekta",
+   "relationship": "A",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-georgi-stoyanov",
+   "name": "Георги Стоянов",
+   "title": "Изпълнителен директор",
+   "company_id": "co-balkan",
+   "relationship": "C",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-elena-dimova",
+   "name": "Елена Димова",
+   "title": "Head of Engineering",
+   "company_id": "co-kairos",
+   "relationship": "B",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-nikolay-angelov",
+   "name": "Николай Ангелов",
+   "title": "",
+   "company_id": "co-pharmalia",
+   "relationship": "B",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-daniela-marinova",
+   "name": "Даниела Маринова",
+   "title": "Директор \"Операции\"",
+   "company_id": "co-synthesis",
+   "relationship": "A",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-stefan-todorov",
+   "name": "Стефан Тодоров",
+   "title": "Product Director",
+   "company_id": "co-nova",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w01",
+   "name": "Калоян Нешев",
+   "title": "CTO",
+   "company_id": "co-w01",
+   "relationship": "A",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w02",
+   "name": "Христо Дачев",
+   "title": "Engineering Manager",
+   "company_id": "co-w01",
+   "relationship": "C",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w03",
+   "name": "Биляна Гьошева",
+   "title": "Финансов директор",
+   "company_id": "co-w02",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w04",
+   "name": "Огнян Лалов",
+   "title": "Финансов директор",
+   "company_id": "co-w03",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w05",
+   "name": "Жана Чолакова",
+   "title": "L&D мениджър",
+   "company_id": "co-w03",
+   "relationship": "A",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w06",
+   "name": "Валентина Вълкова",
+   "title": "Директор \"Дигитална трансформация\"",
+   "company_id": "co-w04",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w07",
+   "name": "Силвия Андонова",
+   "title": "Engineering Manager",
+   "company_id": "co-w04",
+   "relationship": "B",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w08",
+   "name": "Десислава Янкова",
+   "title": "CTO",
+   "company_id": "co-w04",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w09",
+   "name": "Милена Тончева",
+   "title": "Engineering Manager",
+   "company_id": "co-w05",
+   "relationship": "C",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w10",
+   "name": "Тодор Кирчев",
+   "title": "Product Director",
+   "company_id": "co-w05",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w11",
+   "name": "Лора Минчева",
+   "title": "Финансов директор",
+   "company_id": "co-w06",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w12",
+   "name": "Димитър Лалов",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w06",
+   "relationship": "B",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w13",
+   "name": "Захари Дачев",
+   "title": "Оперативен директор",
+   "company_id": "co-w07",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w14",
+   "name": "Атанас Гьошев",
+   "title": "Оперативен директор",
+   "company_id": "co-w07",
+   "relationship": "A",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {
+    "power": "A",
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w15",
+   "name": "Захари Илчев",
+   "title": "",
+   "company_id": "co-w08",
+   "relationship": null,
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w16",
+   "name": "Силвия Илчева",
+   "title": "Engineering Manager",
+   "company_id": "co-w08",
+   "relationship": "B",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w17",
+   "name": "Мартин Гьошев",
+   "title": "Директор \"Дигитална трансформация\"",
+   "company_id": "co-w09",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w18",
+   "name": "Силвия Янкова",
+   "title": "",
+   "company_id": "co-w09",
+   "relationship": "A",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w19",
+   "name": "Силвия Минчева",
+   "title": "Финансов директор",
+   "company_id": "co-w10",
+   "relationship": null,
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w20",
+   "name": "Димитър Минчев",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w10",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w21",
+   "name": "Любомир Енчев",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w11",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w22",
+   "name": "Огнян Тончев",
+   "title": "Engineering Manager",
+   "company_id": "co-w11",
+   "relationship": null,
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w23",
+   "name": "Радина Нешева",
+   "title": "CTO",
+   "company_id": "co-w12",
+   "relationship": "A",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w24",
+   "name": "Биляна Минчева",
+   "title": "Директор \"Дигитална трансформация\"",
+   "company_id": "co-w12",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w25",
+   "name": "Гергана Тончева",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w13",
+   "relationship": "A",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w26",
+   "name": "Светослав Банчев",
+   "title": "CTO",
+   "company_id": "co-w13",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w27",
+   "name": "Любомир Гьошев",
+   "title": "Product Director",
+   "company_id": "co-w14",
+   "relationship": null,
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w28",
+   "name": "Евелина Цонева",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w14",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w29",
+   "name": "Калоян Филипов",
+   "title": "L&D мениджър",
+   "company_id": "co-w15",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w30",
+   "name": "Радина Вълкова",
+   "title": "Финансов директор",
+   "company_id": "co-w15",
+   "relationship": "B",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w31",
+   "name": "Румен Радев",
+   "title": "Изпълнителен директор",
+   "company_id": "co-w16",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {
+    "power": "A"
+   }
+  },
+  {
+   "id": "ct-w32",
+   "name": "Жана Филипова",
+   "title": "Оперативен директор",
+   "company_id": "co-w16",
+   "relationship": null,
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w33",
+   "name": "Любомир Вълков",
+   "title": "CTO",
+   "company_id": "co-w16",
+   "relationship": "C",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w34",
+   "name": "Борислав Гьошев",
+   "title": "",
+   "company_id": "co-w17",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w35",
+   "name": "Силвия Енчева",
+   "title": "Директор \"Дигитална трансформация\"",
+   "company_id": "co-w17",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w36",
+   "name": "Биляна Нешева",
+   "title": "Изпълнителен директор",
+   "company_id": "co-w17",
+   "relationship": "C",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w37",
+   "name": "Камелия Пейчева",
+   "title": "",
+   "company_id": "co-w18",
+   "relationship": "C",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w38",
+   "name": "Евелина Филипова",
+   "title": "Product Director",
+   "company_id": "co-w18",
+   "relationship": "B",
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w39",
+   "name": "Милена Лалова",
+   "title": "Product Director",
+   "company_id": "co-w19",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w40",
+   "name": "Гергана Нешева",
+   "title": "Изпълнителен директор",
+   "company_id": "co-w19",
+   "relationship": "B",
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w41",
+   "name": "Захари Цонев",
+   "title": "Head of Engineering",
+   "company_id": "co-w20",
+   "relationship": null,
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w42",
+   "name": "Евелина Тончева",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w20",
+   "relationship": "B",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w43",
+   "name": "Жана Златкова",
+   "title": "Head of Engineering",
+   "company_id": "co-w21",
+   "relationship": "A",
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w44",
+   "name": "Емил Нешев",
+   "title": "Engineering Manager",
+   "company_id": "co-w21",
+   "relationship": null,
+   "decision_role": "decision_maker",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w45",
+   "name": "Емил Банчев",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w22",
+   "relationship": null,
+   "decision_role": "user",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w46",
+   "name": "Емил Жеков",
+   "title": "",
+   "company_id": "co-w22",
+   "relationship": "B",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w47",
+   "name": "Валентина Банчева",
+   "title": "Директор \"Човешки ресурси\"",
+   "company_id": "co-w23",
+   "relationship": "B",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {}
+  },
+  {
+   "id": "ct-w48",
+   "name": "Лора Нешева",
+   "title": "",
+   "company_id": "co-w23",
+   "relationship": "C",
+   "decision_role": "unknown",
+   "open_deals": 0,
+   "custom": {
+    "power": "A",
+    "tag": "Top20"
+   }
+  },
+  {
+   "id": "ct-w49",
+   "name": "Жана Христова",
+   "title": "",
+   "company_id": "co-w23",
+   "relationship": null,
+   "decision_role": "influencer",
+   "open_deals": 0,
+   "custom": {}
+  }
+ ],
+ "signals": [
+  {
+   "id": "sg-1",
+   "company_id": "co-orbit",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/orbit-q3-rezultati",
+   "event_date": "2026-11-20",
+   "found_at": "2026-11-21"
+  },
+  {
+   "id": "sg-w1",
+   "company_id": "co-w14",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/solonta-rezultati-q3",
+   "event_date": "2026-11-10",
+   "found_at": "2026-11-11"
+  },
+  {
+   "id": "sg-w2",
+   "company_id": "co-w12",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/nevonta-rezultati-q3",
+   "event_date": "2026-11-11",
+   "found_at": "2026-11-12"
+  },
+  {
+   "id": "sg-w3",
+   "company_id": "co-w07",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/veleksa-rezultati-q3",
+   "event_date": "2026-11-12",
+   "found_at": "2026-11-13"
+  },
+  {
+   "id": "sg-w4",
+   "company_id": "co-w19",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/raventa-rezultati-q3",
+   "event_date": "2026-11-13",
+   "found_at": "2026-11-14"
+  },
+  {
+   "id": "sg-w5",
+   "company_id": "co-w20",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/borotek-rezultati-q3",
+   "event_date": "2026-11-14",
+   "found_at": "2026-11-15"
+  },
+  {
+   "id": "sg-w6",
+   "company_id": "co-w23",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/velariya-rezultati-q3",
+   "event_date": "2026-11-15",
+   "found_at": "2026-11-16"
+  },
+  {
+   "id": "sg-w7",
+   "company_id": "co-w09",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/koriviya-rezultati-q3",
+   "event_date": "2026-11-16",
+   "found_at": "2026-11-17"
+  },
+  {
+   "id": "sg-w8",
+   "company_id": "co-w04",
+   "contact_id": null,
+   "trigger": "financial_results",
+   "source_url": "https://biznes.example.bg/neviviya-rezultati-q3",
+   "event_date": "2026-11-17",
+   "found_at": "2026-11-18"
+  }
+ ]
+}

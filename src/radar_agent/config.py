@@ -84,6 +84,6 @@ class Settings:
             judge_model=os.getenv("RADAR_JUDGE_MODEL", os.getenv("RADAR_MODEL", "anthropic/claude-sonnet-4.5")),
             crm=os.getenv("RADAR_CRM", "fixture"),
             crm_fixture=Path(os.getenv("RADAR_CRM_FIXTURE", str(DATA_DIR / "demo" / "crm.json"))),
-            crm_mcp_url=os.getenv("CRM_MCP_URL", "https://cotransitioncrm.vercel.app/api/mcp"),
+            crm_mcp_url=os.getenv("CRM_MCP_URL", ""),
             crm_mcp_token=os.getenv("CRM_MCP_TOKEN"),
         )

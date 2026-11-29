@@ -1,0 +1,70 @@
+# Категории грешки (axial codes). Начален списък от капаните в golden set-а и от smoke отчета.
+# Нова категория се добавя, когато три open codes не пасват никъде. Всяка категория има стъпка от графа,
+# където се ражда, и къде се поправя.
+
+version: 1
+modes:
+  - id: retrieval_miss
+    step: retrieve
+    description: Фирмата или човекът са в CRM-а, но retrieval не ги намира (транслитерация, alias, падеж).
+    fix: retrieval.py, aliases в CRM-а
+
+  - id: namesake_accepted
+    step: classify
+    description: Записан е сигнал за съименник (друга професия, град или работодател).
+    fix: prompts/classify.md правило 2; контекст от CRM-а за кандидата
+
+  - id: private_accepted
+    step: classify
+    description: Лична новина (сватба, дом, празник) е приета като сигнал.
+    fix: prompts/classify.md правило 3
+
+  - id: trigger_confusion
+    step: classify
+    description: Правилен субект, грешен тригер (напр. promotion срещу new_role, hiring срещу expansion).
+    fix: дефинициите в config/triggers.yaml, примери в промпта
+
+  - id: subject_confusion
+    step: classify
+    description: Правилна новина, грешен субект (контакт вместо компания или обратно, друга фирма от текста).
+    fix: prompts/classify.md правило 1
+
+  - id: over_reject
+    step: classify
+    description: Истински сигнал е отказан като no_trigger или ambiguous.
+    fix: промпт; прагът за ескалация в config/radar.yaml
+
+  - id: date_misread
+    step: classify
+    description: Грешна дата на събитието (взета е датата на публикуване или грешна година).
+    fix: prompts/classify.md правило 5
+
+  - id: rule_bug
+    step: verify
+    description: Код правило дава грешен резултат (дата, дубликат, длъжност, източник).
+    fix: verify.py + тест
+
+  - id: priority_mismatch
+    step: score
+    description: Нивото не съвпада с това, което собственикът очаква, при верни входни данни.
+    fix: config/priority.yaml (с решение) или данните в CRM-а
+
+  - id: text_not_grounded
+    step: write
+    description: title или call_reason съдържа факт, който го няма в новината или в CRM-а.
+    fix: prompts/write_signal.md; рубрика grounded
+
+  - id: generic_call_reason
+    step: write
+    description: Поводът пасва на всяка фирма; не е за този човек и това събитие.
+    fix: prompts/write_signal.md; рубрика specific
+
+  - id: spec_gap
+    step: spec
+    description: Агентът е направил нещо разумно, но SPEC.md, рубриката или каталогът не казват кое е правилното.
+    fix: SPEC.md / rubrics / config + решение в docs/decisions.md
+
+  - id: label_error
+    step: dataset
+    description: Агентът е прав, етикетът в набора е грешен.
+    fix: нова версия на набора с бележка (никога тиха поправка)

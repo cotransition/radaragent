@@ -27,6 +27,11 @@
 
 Графът е на LangGraph, трасировките и експериментите са в LangSmith.
 
+Договорът на агента (обхват, роли, инструменти, нива на риск, ескалация) е в **`SPEC.md`**.
+
+Всички данни в репото са измислени: фирмите, хората, новините и сайтовете (`.example`). Резултатите от
+реални пускания остават локално (`out/`, `private/`) и не се качват.
+
 ## Структура
 
 ```
@@ -34,8 +39,10 @@ config/      каталог тригери, тежести за приорите
 prompts/     промптовете, всеки във файл с версия; prompts/judges/ за LLM съдиите
 rubrics/     рубриките: какво е "добро" (решение, текст на сигнала)
 data/demo/   измислен CRM и примерна входяща кутия
-src/         агентът (graph, retrieval, verify, priority, llm, crm портове, cli)
-evals/       golden dataset, оценители, LLM съдия, локален runner с release gate, LangSmith runner
+data/world/  измисленият свят за синтетичните данни (facts.yaml, crm.json)
+src/         агентът (graph, retrieval, verify, priority, permissions, tracing, digest, llm, crm портове, cli)
+evals/       golden и синтетични набори, оценители, LLM съдия, runner-и, smoke отчет, error analysis
+infra/       self-hosted Langfuse с ClickHouse (по избор)
 tests/       pytest
 docs/        продукт, архитектура, evals, решения, пътна карта
 ```
@@ -50,6 +57,9 @@ radar run --inbox data/demo/inbox.yaml --today 2026-11-29     # без ключ�
 RADAR_LLM=openrouter radar run --inbox data/demo/inbox.yaml --today 2026-11-29
 
 pytest                                      # тестове, без мрежа
+python -m evals.smoke                       # 500 синтетични сценария + 150 пакета, покритие и срезове
+python -m evals.synth.generate --llm        # синтетичният набор с естествен текст (нужен е ключ)
+python -m evals.error_analysis.sample evals/reports/<report>.json --n 50   # таблица за open coding
 python -m evals.run_local                   # golden set + release gate
 RADAR_LLM=openrouter python -m evals.run_local --baseline --judge
 python -m evals.run_langsmith run --prefix classify-v1        # експеримент в LangSmith
@@ -67,7 +77,7 @@ RADAR_CRM=mcp CRM_MCP_TOKEN=crm_... radar run --inbox inbox.yaml --write # за�
 
 Подробно: `docs/03-evals.md`.
 
-- **Golden dataset** (`evals/datasets/golden_v1.yaml`): 22 етикетирани новини, от тях 8 капана (съименник,
+- **Golden dataset** (`evals/datasets/golden_v2.yaml`): 22 етикетирани новини, от тях 8 капана (съименник,
   лична новина, стара новина, дубликат, търсачка вместо източник, контакт без длъжност, без тригер, без запис).
 - **Оценители в код** (`evals/evaluators.py`): решение, причина за отказ, тригер, субект, ниво на приоритет,
   precision и recall на записаните сигнали.

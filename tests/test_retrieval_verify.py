@@ -17,17 +17,17 @@ def test_translit():
 
 
 def test_latin_text_finds_cyrillic_company(snap):
-    ids = [c.id for c in retrieve(ev("Nova Fintech appoints a Chief People Officer"), snap)]
+    ids = [c.id for c in retrieve(ev("Novalis Fintech appoints a Chief People Officer"), snap)]
     assert "co-nova" in ids
 
 
 def test_legal_suffix_does_not_matter(snap):
-    ids = [c.id for c in retrieve(ev("Орбит Софтуер обяви нова програма"), snap)]
+    ids = [c.id for c in retrieve(ev("Орбитека Софтуер обяви нова програма"), snap)]
     assert ids[0] == "co-orbit"
 
 
 def test_contact_with_employer_scores_higher_than_namesake(snap):
-    with_employer = retrieve(ev("Петър Илиев от Орбит Софтуер"), snap)
+    with_employer = retrieve(ev("Петър Илиев от Орбитека Софтуер"), snap)
     alone = retrieve(ev("Д-р Петър Илиев, кардиолог във Варна"), snap)
     score = {c.id: c.score for c in with_employer}
     assert score["ct-petar-iliev"] == 1.0
@@ -39,13 +39,13 @@ def test_short_words_do_not_match(snap):
 
 
 def test_unknown_company(snap):
-    assert retrieve(ev("Вектор Системс получи финансиране"), snap) == []
+    assert retrieve(ev("Векторил Системс получи финансиране"), snap) == []
 
 
 def test_source_url():
-    assert is_source_url("https://a.bg/x")
+    assert is_source_url("https://a.example.bg/x")
     assert not is_source_url("ftp://a.bg/x")
-    assert not is_source_url("https://a.bg/x y")
+    assert not is_source_url("https://a.example.bg/x y")
     assert not is_source_url("")
 
 
