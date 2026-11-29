@@ -1,0 +1,30 @@
+# Правилата на радара. Източник: CRM docs/18-radar-weekly.md и docs/mcp.md (раздел "Как се пуска радарът").
+
+max_age_days: 30            # само събития от последните 30 дни или с бъдеща дата
+duplicate_window_days: 30   # същият source_url до 30 дни е дубликат
+timezone: Europe/Sofia
+language: bg                # език на title и call_reason
+
+# Адреси, които не са първичен източник (търсачки, агрегатори на търсене).
+blocked_source_hosts:
+  - google.com
+  - www.google.com
+  - bing.com
+  - www.bing.com
+  - duckduckgo.com
+  - search.yahoo.com
+  - news.google.com
+
+# Причини за отказ. Една обща речник за графа, evals и отчетите.
+reject_reasons:
+  no_match: Няма компания или контакт от CRM-а в новината
+  ambiguous: Не е сигурно, че е същият човек или компания
+  no_trigger: Новината не е задействащо събитие от каталога
+  private: Лична или частна информация (семейство, здраве, адрес, слухове)
+  bad_source: Няма пряк публичен източник (търсачка или невалиден адрес)
+  missing_date: Липсва дата на събитието
+  stale: Събитието е по-старо от 30 дни
+  unknown_trigger: Кодът не е в каталога
+  applies_to_mismatch: Тригерът не се отнася за този вид запис (контакт или компания)
+  duplicate: Същият източник вече е записан през последните 30 дни
+  contact_no_title: Контактът няма длъжност в CRM-а (първо да се провери ролята)

@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "cotransition": { "source": { "source": "github", "repo": "cotransition/ai-factory" } }
+  },
+  "enabledPlugins": { "cotransition-factory@cotransition": true }
+}

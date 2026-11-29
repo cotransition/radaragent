@@ -1,0 +1,153 @@
+# Каталог на задействащите събития (trigger events).
+# Източник: CRM, миграция supabase/migrations/0903_trigger_events.sql и docs/16-trigger-events.md.
+# Кодовете трябва да съвпадат с таблица trigger_events в CRM-а: log_signal отказва непознат код.
+#
+# applies_to: contact | company | both
+# strength: 1-3 (влиза в приоритета)
+# fresh_days: прозорец на свежест в дни (до 30)
+# keywords: само за базовата евристика (baseline), не за LLM-а. Малки букви.
+
+version: 2026-11-15
+triggers:
+  - code: new_role
+    applies_to: contact
+    strength: 3
+    fresh_days: 30
+    signal_kind: job_change
+    name_bg: Нова роля или нова работа
+    definition_bg: Човекът е започнал нова работа в друга компания или е поел нова роля.
+    definition_en: The person has started a new job at another company or taken on a new role.
+    angle_bg: "Първите 90 дни в новата роля: екипът, очакванията и собственото лидерство се строят сега."
+    keywords: [присъедин, нов изпълнителен, назначен, поема ролята, joins, appointed, new role, нова позиция, става]
+
+  - code: promotion
+    applies_to: contact
+    strength: 3
+    fresh_days: 30
+    signal_kind: promotion
+    name_bg: Повишение
+    definition_bg: Човекът е повишен в същата компания (по-голям екип, по-високо ниво).
+    definition_en: The person has been promoted within the same company (bigger team, higher level).
+    angle_bg: "Нов мащаб на отговорност: преход от експерт към ръководител или от ръководител към лидер на лидери."
+    keywords: [повишен, повишена, повишение, promoted, promotion]
+
+  - code: new_leader
+    applies_to: company
+    strength: 3
+    fresh_days: 30
+    signal_kind: company_news
+    name_bg: Нов ръководител в компанията
+    definition_bg: Компанията има нов CEO, HR, L&D, CTO или друг ключов ръководител.
+    definition_en: The company has a new CEO, HR, L&D, CTO or another key leader.
+    angle_bg: "Новият ръководител преглежда програмите и партньорите си: прозорец за среща в първите седмици."
+    keywords: [нов главен, нов ceo, нов cto, нов изпълнителен директор, нов директор, new ceo, new cto, new chief]
+
+  - code: merger_acquisition
+    applies_to: company
+    strength: 3
+    fresh_days: 30
+    signal_kind: company_news
+    name_bg: Сливане или придобиване
+    definition_bg: Компанията е придобила друга, била е придобита или се слива.
+    definition_en: The company has acquired another, been acquired or is merging.
+    angle_bg: "Две култури и два екипа в един: интеграция, промяна и задържане на хората."
+    keywords: [придоби, придобиване, сливане, acquire, acquisition, merger]
+
+  - code: funding
+    applies_to: company
+    strength: 2
+    fresh_days: 30
+    signal_kind: funding
+    name_bg: Финансиране или нов фонд
+    definition_bg: Компанията е получила инвестиция, кредит, грант или е набрала нов фонд.
+    definition_en: The company has received investment, a loan, a grant or raised a new fund.
+    angle_bg: "Растеж с нови пари: мениджърите трябва да поемат по-големи екипи бързо."
+    keywords: [инвестиция, финансиране, рунд, набра, грант, funding, raised, series a, series b]
+
+  - code: hiring_growth
+    applies_to: company
+    strength: 2
+    fresh_days: 30
+    signal_kind: hiring
+    name_bg: Растеж и масово наемане
+    definition_bg: Компанията наема много хора или открива много позиции наведнъж.
+    definition_en: The company is hiring many people or opening many positions at once.
+    angle_bg: "Много нови хора и нови мениджъри: онбординг и подготовка на ръководителите."
+    keywords: [наема, нови служители, отворени позиции, hiring, new hires]
+
+  - code: restructuring
+    applies_to: company
+    strength: 2
+    fresh_days: 30
+    signal_kind: company_news
+    name_bg: Съкращения или преструктуриране
+    definition_bg: Компанията съкращава хора, сменя структурата или затваря звена.
+    definition_en: The company is cutting jobs, changing its structure or closing units.
+    angle_bg: "Промяна, която трябва да се води: доверие, енергия и задържане на ключовите хора."
+    keywords: [съкращ, преструктур, layoffs, restructuring, закрива]
+
+  - code: expansion
+    applies_to: company
+    strength: 2
+    fresh_days: 30
+    signal_kind: company_news
+    name_bg: Нов офис, пазар или разширяване
+    definition_bg: Компанията отваря офис, влиза на нов пазар или разширява дейността си.
+    definition_en: The company opens an office, enters a new market or expands its business.
+    angle_bg: "Нов екип далеч от центъра: лидери, които строят от нулата."
+    keywords: [нов офис, открива офис, нов пазар, разширява, expansion, new office]
+
+  - code: product_partnership
+    applies_to: company
+    strength: 1
+    fresh_days: 21
+    signal_kind: company_news
+    name_bg: Нов продукт или голямо партньорство
+    definition_bg: Компанията пуска нов продукт или обявява голямо партньорство.
+    definition_en: The company launches a new product or announces a major partnership.
+    angle_bg: "Нов фокус и темпо: екипите се пренареждат около новото."
+    keywords: [партньорство, пуска нов продукт, нов продукт, partnership, launches]
+
+  - code: ai_transformation
+    applies_to: company
+    strength: 2
+    fresh_days: 30
+    signal_kind: company_news
+    name_bg: AI или дигитална трансформация
+    definition_bg: Компанията обявява AI, автоматизация или голяма дигитална трансформация.
+    definition_en: The company announces AI, automation or a major digital transformation.
+    angle_bg: "Технологията сменя ролите: хората и ръководителите трябва да минат през прехода."
+    keywords: [изкуствен интелект, ai програма, дигитална трансформация, автоматизация, generative ai, ai initiative]
+
+  - code: financial_results
+    applies_to: company
+    strength: 1
+    fresh_days: 14
+    signal_kind: company_news
+    name_bg: Финансови резултати
+    definition_bg: Компанията е обявила годишни или тримесечни резултати (ръст или спад).
+    definition_en: The company has announced annual or quarterly results (growth or decline).
+    angle_bg: Резултатите задават целите за следващия период и бюджета за хората.
+    keywords: [приходи, печалба, резултати за, тримесеч, revenue, quarterly results]
+
+  - code: award
+    applies_to: both
+    strength: 1
+    fresh_days: 14
+    signal_kind: award
+    name_bg: Награда
+    definition_bg: Човекът или компанията е получил(а) награда или е в класация.
+    definition_en: The person or the company has received an award or made a ranking.
+    angle_bg: Повод за поздрав и разговор за следващата цел.
+    keywords: [награда, отличие, класация, award, ranking]
+
+  - code: public_appearance
+    applies_to: contact
+    strength: 1
+    fresh_days: 14
+    signal_kind: publication
+    name_bg: Публична изява
+    definition_bg: Лекция, интервю, подкаст или публикация на човека.
+    definition_en: A talk, interview, podcast or publication by the person.
+    angle_bg: Повод да продължим разговора по темата, за която говори.
+    keywords: [лектор, интервю, подкаст, говори на, keynote, speaker, panel]

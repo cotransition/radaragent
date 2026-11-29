@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv && uv pip install -e ".[dev]"
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/pytest -q
+      # Baseline only (no key in CI yet): proves the pipeline and the code rules. The LLM gate runs with a key.
+      - run: .venv/bin/python -m evals.run_local --no-gate --quiet

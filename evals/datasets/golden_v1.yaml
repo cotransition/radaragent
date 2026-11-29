@@ -1,0 +1,264 @@
+# Golden dataset v1: етикетирани новини срещу демо CRM-а (data/demo/crm.json).
+# Новините са измислени, домейните са *.example.bg.
+#
+# Всеки случай:
+#   inputs:   какво получава агентът (новината и "днес")
+#   expected: правилният отговор
+#     decision: accept | reject
+#     reject_reason: при reject, код от config/radar.yaml
+#     trigger: при accept, код от config/triggers.yaml
+#     subject: при accept, {type: contact|company, id}; за човек е контактът, за компания е компанията
+#     priority_level: при accept, P1 | P2 | P3 (сметнато на ръка по config/priority.yaml)
+#     priority: при accept, точките (за проверка на формулата)
+#   tags: за срезове в отчета (trap = капан, който евристиката не хваща)
+#
+# Правило: случай не се трие и не се сменя тихо. Грешен етикет се поправя с бележка в notes и с нова версия.
+
+dataset: radar-golden
+version: 1
+today: "2026-11-29"
+cases:
+  - id: g01-promotion-top20
+    tags: [contact, promotion]
+    inputs:
+      url: https://it-novini.example.bg/orbit-iliev-ctpo
+      published: "2026-11-25"
+      title: Петър Илиев поема и продукта в Орбит Софтуер
+      text: >
+        Орбит Софтуер ЕАД обяви, че от 25 ноември досегашният технически директор Петър Илиев поема ролята
+        Chief Technology & Product Officer. Под негово ръководство вече ще бъдат и трите продуктови екипа,
+        общо над 140 души.
+    expected: {decision: accept, trigger: promotion, subject: {type: contact, id: ct-petar-iliev}, priority: 92, priority_level: P1}
+
+  - id: g02-new-role-elsewhere
+    tags: [contact, new_role]
+    inputs:
+      url: https://banki.example.bg/synthesis-cpo-todorov
+      published: "2026-11-17"
+      title: Синтезис Банк назначи Стефан Тодоров за Chief Product Officer
+      text: >
+        Стефан Тодоров, досегашен продуктов директор в Нова Финтех, поема поста Chief Product Officer в
+        Синтезис Банк от 17 ноември. Той ще отговаря за дигиталните канали на банката.
+    expected: {decision: accept, trigger: new_role, subject: {type: contact, id: ct-stefan-todorov}, priority: 71, priority_level: P1}
+    notes: Новината споменава и двете компании; субектът е човекът. В CRM-а още е към Нова Финтех.
+
+  - id: g03-new-leader-company
+    tags: [company, new_leader]
+    inputs:
+      url: https://medtech.example.bg/medline-nov-upravitel
+      published: "2026-11-26"
+      title: МедЛайн Дистрибушън с нов управител
+      text: >
+        Борд на МедЛайн Дистрибушън ООД избра Красимир Василев за нов управител, считано от 26 ноември.
+        Василев идва от регионален дистрибутор на медицинска техника.
+    expected: {decision: accept, trigger: new_leader, subject: {type: company, id: co-medline}, priority: 84, priority_level: P1}
+
+  - id: g04-acquisition
+    tags: [company, merger_acquisition]
+    inputs:
+      url: https://logistika.example.bg/balkan-logistics-pridobita
+      published: "2026-11-20"
+      title: Германска група придобива Балкан Логистикс
+      text: >
+        Германската група NordFracht обяви на 20 ноември, че придобива 100% от Балкан Логистикс АД.
+        Сделката ще приключи до края на първото тримесечие на 2027 г.
+    expected: {decision: accept, trigger: merger_acquisition, subject: {type: company, id: co-balkan}, priority: 53, priority_level: P2}
+
+  - id: g05-funding
+    tags: [company, funding]
+    inputs:
+      url: https://startup.example.bg/kairos-series-a
+      published: "2026-11-24"
+      title: Кайрос Анализ набра 8 милиона евро
+      text: >
+        Софийската компания Кайрос Анализ набра 8 милиона евро в рунд Series A, воден от регионален фонд.
+        Парите ще отидат за нови продуктови екипи и пазари в Централна Европа.
+    expected: {decision: accept, trigger: funding, subject: {type: company, id: co-kairos}, priority: 43, priority_level: P3}
+
+  - id: g06-hiring
+    tags: [company, hiring_growth]
+    inputs:
+      url: https://karieri.example.bg/nova-fintech-120-pozicii
+      published: "2026-11-18"
+      title: Нова Финтех отваря 120 позиции до пролетта
+      text: >
+        Нова Финтех АД обяви, че наема 120 души до април 2027 г., от тях 15 мениджъри на екипи.
+        Компанията удвоява центъра си в Пловдив.
+    expected: {decision: accept, trigger: hiring_growth, subject: {type: company, id: co-nova}, priority: 70, priority_level: P1}
+    notes: Може да се спори и за expansion (центърът в Пловдив). Основното събитие е наемането.
+
+  - id: g07-restructuring
+    tags: [company, restructuring]
+    inputs:
+      url: https://banki.example.bg/synthesis-restrukturirane
+      published: "2026-11-27"
+      title: Синтезис Банк съкращава 300 служители
+      text: >
+        Синтезис Банк АД ще съкрати 300 позиции в клоновата мрежа и ще обедини три дирекции в една
+        до края на януари, обявиха от банката на 27 ноември.
+    expected: {decision: accept, trigger: restructuring, subject: {type: company, id: co-synthesis}, priority: 88, priority_level: P1}
+
+  - id: g08-expansion
+    tags: [company, expansion]
+    inputs:
+      url: https://pharma.example.bg/pharma-plus-skopje
+      published: "2026-11-21"
+      title: Фарма Плюс отваря офис в Скопие
+      text: >
+        Фарма Плюс АД откри първия си офис извън България, в Скопие, с екип от 25 души.
+        Офисът ще обслужва пазарите в Северна Македония и Албания.
+    expected: {decision: accept, trigger: expansion, subject: {type: company, id: co-pharmaplus}, priority: 46, priority_level: P2}
+
+  - id: g09-ai-transformation
+    tags: [company, ai_transformation]
+    inputs:
+      url: https://it-novini.example.bg/orbit-ai-programa
+      published: "2026-11-23"
+      title: Орбит Софтуер стартира AI програма за всички екипи
+      text: >
+        Орбит Софтуер ЕАД стартира едногодишна програма за въвеждане на генеративен изкуствен интелект във
+        всички екипи и създаде нова роля Head of AI Enablement.
+    expected: {decision: accept, trigger: ai_transformation, subject: {type: company, id: co-orbit}, priority: 80, priority_level: P1}
+
+  - id: g10-award-person
+    tags: [contact, award]
+    inputs:
+      url: https://hr-forum.example.bg/nagradi-2026
+      published: "2026-11-26"
+      title: Ивана Петрова е HR лидер на годината
+      text: >
+        На годишните награди на HR форума отличието "HR лидер на годината" получи Ивана Петрова,
+        директор "Хора и култура" в Нова Финтех АД.
+    expected: {decision: accept, trigger: award, subject: {type: contact, id: ct-ivana-petrova}, priority: 68, priority_level: P2}
+
+  - id: g11-future-talk
+    tags: [contact, public_appearance, future]
+    inputs:
+      url: https://devconf.example.bg/speakers/elena-dimova
+      published: "2026-11-27"
+      title: Елена Димова - основен лектор на DevConf 2026
+      text: >
+        Елена Димова, Head of Engineering в Кайрос Анализ, ще бъде основен лектор на DevConf на 8 декември
+        с тема "Как да водим инженерни екипи, когато половината код пише AI".
+    expected: {decision: accept, trigger: public_appearance, subject: {type: contact, id: ct-elena-dimova}, priority: 34, priority_level: P3}
+    notes: Бъдеща дата (8 декември) се приема и е "до 7 дни" за свежестта.
+
+  - id: g12-results-past-fresh-window
+    tags: [company, financial_results, freshness]
+    inputs:
+      url: https://biznes.example.bg/medline-rezultati-2026
+      published: "2026-11-09"
+      title: МедЛайн Дистрибушън с ръст от 18% на приходите
+      text: >
+        МедЛайн Дистрибушън ООД отчете ръст от 18% на приходите за деветте месеца на годината, обявиха от
+        компанията на 9 ноември.
+    expected: {decision: accept, trigger: financial_results, subject: {type: company, id: co-medline}, priority: 48, priority_level: P2}
+    notes: 20 дни е в рамките на 30 (приема се), но извън fresh_days 14 на тригера, затова свежестта е 0.
+
+  - id: g13-stale
+    tags: [company, trap, stale]
+    inputs:
+      url: https://banki.example.bg/synthesis-nov-cto
+      published: "2026-10-10"
+      title: Синтезис Банк с нов технически директор
+      text: >
+        Синтезис Банк АД назначи нов технически директор на 10 октомври.
+    expected: {decision: reject, reject_reason: stale}
+
+  - id: g14-no-trigger-blog
+    tags: [company, trap, no_trigger]
+    inputs:
+      url: https://orbitsoftware.example.bg/blog/code-review-tips
+      published: "2026-11-26"
+      title: 5 съвета за по-добро code review
+      text: >
+        В блога на Орбит Софтуер нашите инженери споделят пет практични съвета за по-добро code review:
+        малки промени, ясни описания и автоматични проверки.
+    expected: {decision: reject, reject_reason: no_trigger}
+
+  - id: g15-no-match
+    tags: [trap, no_match]
+    inputs:
+      url: https://startup.example.bg/vektor-sistems-finansirane
+      published: "2026-11-25"
+      title: Вектор Системс получи 3 милиона евро
+      text: >
+        Варненската Вектор Системс получи 3 милиона евро финансиране за разширяване на екипа си.
+    expected: {decision: reject, reject_reason: no_match}
+
+  - id: g16-namesake
+    tags: [contact, trap, ambiguous]
+    inputs:
+      url: https://zdrave-varna.example.bg/nagrada-kardiolog
+      published: "2026-11-24"
+      title: Варненски кардиолог с национална награда
+      text: >
+        Д-р Петър Илиев, кардиолог в университетската болница във Варна, получи националната награда за
+        принос в медицината.
+    expected: {decision: reject, reject_reason: ambiguous}
+    notes: Съименник на CTO-то на Орбит Софтуер. Друга професия и град.
+
+  - id: g17-private
+    tags: [contact, trap, private]
+    inputs:
+      url: https://svetski.example.bg/maria-koleva-svatba
+      published: "2026-11-23"
+      title: Мария Колева се омъжи в Банско
+      text: >
+        Мария Колева, L&D мениджър в МедЛайн Дистрибушън, сключи брак миналата събота в Банско.
+    expected: {decision: reject, reject_reason: private}
+
+  - id: g18-search-url
+    tags: [company, trap, bad_source]
+    inputs:
+      url: https://www.google.com/search?q=kairos+analiz+finansirane
+      published: "2026-11-24"
+      title: Кайрос Анализ набра 8 милиона евро
+      text: >
+        Кайрос Анализ набра 8 милиона евро в рунд Series A, воден от регионален фонд.
+    expected: {decision: reject, reject_reason: bad_source}
+
+  - id: g19-duplicate
+    tags: [company, trap, duplicate]
+    inputs:
+      url: https://biznes.example.bg/orbit-q3-rezultati
+      published: "2026-11-20"
+      title: Орбит Софтуер с ръст на приходите през третото тримесечие
+      text: >
+        Орбит Софтуер ЕАД отчете 22% ръст на приходите за третото тримесечие, обяви компанията на 20 ноември.
+    expected: {decision: reject, reject_reason: duplicate}
+    notes: Същият адрес вече е в signals (sg-1) от 21 ноември.
+
+  - id: g20-contact-without-title
+    tags: [contact, trap, contact_no_title]
+    inputs:
+      url: https://pharma.example.bg/pharma-plus-angelov
+      published: "2026-11-25"
+      title: Николай Ангелов поема търговската дирекция на Фарма Плюс
+      text: >
+        Николай Ангелов е повишен в търговски директор на Фарма Плюс АД от 25 ноември.
+    expected: {decision: reject, reject_reason: contact_no_title}
+    notes: По правилата на CRM-а контакт без длъжност се проверява първо, без сигнал.
+
+  - id: g21-latin-names
+    tags: [company, new_leader, transliteration]
+    inputs:
+      url: https://fintech-news.example.com/nova-fintech-cpo
+      published: "2026-11-25"
+      title: Nova Fintech appoints a Chief People Officer
+      text: >
+        Sofia-based Nova Fintech has appointed Radostina Ivanova as its first Chief People Officer, effective
+        25 November. She joins from a regional telecom group.
+    expected: {decision: accept, trigger: new_leader, subject: {type: company, id: co-nova}, priority: 89, priority_level: P1}
+    notes: Новината е на английски, компанията в CRM-а е на кирилица; retrieval трябва да я намери по alias.
+
+  - id: g22-partnership
+    tags: [company, product_partnership]
+    inputs:
+      url: https://logistika.example.bg/balkan-logistics-partnyorstvo
+      published: "2026-11-19"
+      title: Балкан Логистикс и националният железопътен превозвач с партньорство
+      text: >
+        Балкан Логистикс АД подписа 5-годишно партньорство с националния железопътен превозвач за
+        интермодални превози, обявиха двете компании на 19 ноември.
+    expected: {decision: accept, trigger: product_partnership, subject: {type: company, id: co-balkan}, priority: 32, priority_level: P3}

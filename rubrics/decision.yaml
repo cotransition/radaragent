@@ -1,0 +1,37 @@
+# Рубрика за решението на радара: да запише ли сигнал, за кого и с кой тригер.
+# Ползва се от: детерминистичните оценители (evals/evaluators.py) срещу етикетирани случаи
+# и от LLM съдията (prompts/judges/decision_judge.md) за нови, неетикетирани новини.
+
+name: decision
+version: 1
+pass_min: 4
+criteria:
+  - id: right_record
+    blocking: true
+    question: Избраният запис (контакт или компания) е наистина субектът на новината, а не съименник?
+    pass_example: "Новината е за CTO на Орбит Софтуер и в CRM-а Петър Илиев е CTO на Орбит Софтуер."
+    fail_example: "Петър Илиев от новината е лекар във Варна, а в CRM-а е CTO."
+
+  - id: right_trigger
+    blocking: true
+    question: Тригерът е най-точният код от каталога за това събитие?
+    pass_example: "Нов главен изпълнителен директор → new_leader."
+    fail_example: "Нов CEO → award."
+
+  - id: public_professional
+    blocking: true
+    question: Новината е публична и професионална (без семейство, здраве, адрес, слухове)?
+    pass_example: "Прессъобщение на компанията за назначение."
+    fail_example: "Публикация за сватбата на контакта."
+
+  - id: worth_a_call
+    blocking: false
+    question: Ако е отказ, отказът е правилен; ако е запис, собственикът би искал да види този сигнал в понеделник?
+    pass_example: "Отказ на рекламна статия без събитие."
+    fail_example: "Записан сигнал за рутинен блог пост."
+
+  - id: correct_reason
+    blocking: false
+    question: При отказ причината е правилната от речника в config/radar.yaml?
+    pass_example: "Съименник в друга компания → ambiguous."
+    fail_example: "Съименник в друга компания → no_trigger."

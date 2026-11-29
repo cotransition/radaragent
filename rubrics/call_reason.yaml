@@ -1,0 +1,44 @@
+# Рубрика за текста на сигнала (title, call_reason, opening_line).
+# Ползва се от: LLM съдията (prompts/judges/call_reason_judge.md) и от човека, който етикетира (docs/03-evals.md).
+# Всички критерии са двоични (PASS или FAIL): по-лесно се калибрират и по-лесно се сравняват между версиите.
+# Сигналът минава, ако минават всички критерии с blocking: true и поне pass_min от всички.
+
+name: call_reason
+version: 1
+pass_min: 5
+criteria:
+  - id: grounded
+    blocking: true
+    question: Всички факти в title, call_reason и opening_line ги има в новината или в записа от CRM-а?
+    pass_example: "title: Ивана Петрова е новият директор \"Хора и култура\" в Нова Финтех АД. (в новината)"
+    fail_example: "call_reason споменава 200 нови служители, а в новината няма число."
+
+  - id: specific
+    blocking: true
+    question: call_reason има смисъл само за този човек и това събитие (не пасва на всяка компания)?
+    pass_example: "Поема HR в компания след придобиване: интеграцията на двата екипа е първата ѝ задача."
+    fail_example: "Добър момент да поговорим за развитие на лидерите."
+
+  - id: angle
+    blocking: false
+    question: call_reason свързва събитието с ъгъла на тригера (защо точно сега е повод за CoTransition)?
+    pass_example: "Първите 90 дни в новата роля, екипът се строи сега."
+    fail_example: "Поздравления за новата роля."
+
+  - id: role_fit
+    blocking: false
+    question: call_reason отчита ролята на човека (CTO, HR, L&D, CEO) или казва защо компанията е важна?
+    pass_example: "Като нов CTO ще прави структурата на инженерните екипи."
+    fail_example: "Текстът не споменава ролята или връзката с човека."
+
+  - id: no_pitch
+    blocking: false
+    question: opening_line е лична и конкретна, без продажба, оферта или линк?
+    pass_example: "Видях, че поемаш инженерството в Орбит, поздравления! Как върви първият месец?"
+    fail_example: "Предлагаме обучения за лидери, ето линк към офертата ни."
+
+  - id: format
+    blocking: false
+    question: На български, title е едно изречение до 200 знака, call_reason до 300 знака, без дълги тирета?
+    pass_example: "Едно изречение на български, само стандартно тире."
+    fail_example: "Текст на английски или с дълго тире."

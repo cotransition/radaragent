@@ -1,0 +1,25 @@
+{
+  "_note": "Измислени данни за работа без CRM. Полетата следват редовете, които връщат search_companies и search_contacts в CRM MCP (custom.tag, custom.result, custom.power, relationship, open_deals). Не са реални хора и фирми.",
+  "companies": [
+    {"id": "co-orbit", "name": "Орбит Софтуер ЕАД", "aliases": ["Orbit Software", "Орбит Софтуер"], "website": "https://orbitsoftware.example.bg", "industry": "Software", "open_deals": 0, "custom": {"tag": "Top20", "result": 156}},
+    {"id": "co-nova", "name": "Нова Финтех АД", "aliases": ["Nova Fintech", "Нова Финтех"], "website": "https://novafintech.example.bg", "industry": "Fintech", "open_deals": 1, "custom": {"tag": "Farm"}},
+    {"id": "co-medline", "name": "МедЛайн Дистрибушън ООД", "aliases": ["MedLine Distribution", "МедЛайн"], "website": "https://medline.example.bg", "industry": "Medtech distribution", "open_deals": 0, "custom": {"tag": "Top20", "result": 0}},
+    {"id": "co-balkan", "name": "Балкан Логистикс АД", "aliases": ["Balkan Logistics", "Балкан Логистикс"], "website": "https://balkanlogistics.example.bg", "industry": "Logistics", "open_deals": 0, "custom": {"result": 40}},
+    {"id": "co-pharmaplus", "name": "Фарма Плюс АД", "aliases": ["Pharma Plus", "Фарма Плюс"], "website": "https://pharmaplus.example.bg", "industry": "Pharma", "open_deals": 0, "custom": {"tag": "Farm"}},
+    {"id": "co-kairos", "name": "Кайрос Анализ ООД", "aliases": ["Kairos Analytics", "Кайрос Анализ", "Кайрос"], "website": "https://kairos.example.bg", "industry": "Data and AI", "open_deals": 0, "custom": {}},
+    {"id": "co-synthesis", "name": "Синтезис Банк АД", "aliases": ["Synthesis Bank", "Синтезис Банк"], "website": "https://synthesisbank.example.bg", "industry": "Banking", "open_deals": 1, "custom": {"tag": "Top20"}}
+  ],
+  "contacts": [
+    {"id": "ct-petar-iliev", "name": "Петър Илиев", "title": "CTO", "company_id": "co-orbit", "relationship": "A", "decision_role": "decision_maker", "open_deals": 0, "custom": {}},
+    {"id": "ct-ivana-petrova", "name": "Ивана Петрова", "title": "Директор \"Хора и култура\"", "company_id": "co-nova", "relationship": "B", "decision_role": "decision_maker", "open_deals": 0, "custom": {"power": "A"}},
+    {"id": "ct-maria-koleva", "name": "Мария Колева", "title": "L&D мениджър", "company_id": "co-medline", "relationship": "A", "decision_role": "influencer", "open_deals": 0, "custom": {}},
+    {"id": "ct-georgi-stoyanov", "name": "Георги Стоянов", "title": "Изпълнителен директор", "company_id": "co-balkan", "relationship": "C", "decision_role": "decision_maker", "open_deals": 0, "custom": {}},
+    {"id": "ct-elena-dimova", "name": "Елена Димова", "title": "Head of Engineering", "company_id": "co-kairos", "relationship": "B", "decision_role": "influencer", "open_deals": 0, "custom": {}},
+    {"id": "ct-nikolay-angelov", "name": "Николай Ангелов", "title": "", "company_id": "co-pharmaplus", "relationship": "B", "decision_role": "unknown", "open_deals": 0, "custom": {}},
+    {"id": "ct-daniela-marinova", "name": "Даниела Маринова", "title": "Директор \"Операции\"", "company_id": "co-synthesis", "relationship": "A", "decision_role": "decision_maker", "open_deals": 0, "custom": {"tag": "Top20"}},
+    {"id": "ct-stefan-todorov", "name": "Стефан Тодоров", "title": "Product Director", "company_id": "co-nova", "relationship": "C", "decision_role": "user", "open_deals": 0, "custom": {}}
+  ],
+  "signals": [
+    {"id": "sg-1", "company_id": "co-orbit", "contact_id": null, "trigger": "financial_results", "source_url": "https://biznes.example.bg/orbit-q3-rezultati", "event_date": "2026-11-20", "found_at": "2026-11-21"}
+  ]
+}

@@ -1,0 +1,28 @@
+# Формулата за приоритет на сигнала (v2), както в CRM-а: docs/17-priority.md, таблица priority_weights.
+# Всеки критерий дава оценка 0-10; точките са round_half_up(weight * score / 10); приоритетът е сборът.
+# Закръгляването е "половината нагоре" като round() в Postgres, не банковото round() на Python.
+
+version: v2-2026-11-15
+components:
+  trigger:        # сила на тригера от каталога
+    weight: 30
+    scores: {3: 10, 2: 6, 1: 3, none: 0}
+  list:           # Top 20 > A контакт > Farm Club
+    weight: 25
+    scores: {top20: 10, a: 7, farm: 4, none: 0}
+  money:          # пари в играта
+    weight: 20
+    scores: {deal: 10, best_result: 6, none: 2}
+  freshness:      # до 7 дни; до fresh_days на тригера; по-старо
+    weight: 15
+    high_days: 7
+    scores: {high: 10, mid: 5, old: 0}
+  relationship:
+    weight: 10
+    scores: {A: 10, B: 6, C: 3, none: 0}
+  decision_role:  # пази се, но в v2 е с тежест 0
+    weight: 0
+    scores: {decision_maker: 10, influencer: 7, user: 4, unknown: 3}
+levels:
+  P1: 70
+  P2: 45
