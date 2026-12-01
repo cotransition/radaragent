@@ -275,7 +275,7 @@ def test_smoke_catches_every_repeat_the_rule_can_see():
 # ------------------------------------------------------------------ public repo guard
 
 ALLOWED_HOSTS = re.compile(
-    r"^(?:[\w.-]+\.)?(?:example|example\.bg|example\.com)$|^(?:www\.)?(?:google|bing)\.com$|^duckduckgo\.com$|"
+    r"^(?:[\w.-]+\.)?(?:example|example\.bg|example\.com)$|^(?:www\.|translate\.)?(?:google|bing)\.(?:com|bg)$|^duckduckgo\.com$|"
     r"^search\.yahoo\.com$|^news\.google\.com$|^openrouter\.ai$|^github\.com$|^127\.0\.0\.1$|^localhost$|"
     r"^(?:www\.)?(?:gnu|fsf)\.org$|^docs\.astral\.sh$"
 )

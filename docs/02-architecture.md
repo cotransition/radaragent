@@ -11,8 +11,8 @@ START -> retrieve -> classify -> gate -> verify -> score -> write -> commit -> E
 | Възел | Модул | LLM? | Изход |
 |---|---|---|---|
 | retrieve | `retrieval.py` | не | кандидати от CRM-а (контакти и компании) |
-| classify | `llm.py` + `prompts/classify.md` | да | субект, тригер, дата или отказ |
-| gate | `graph.py` | не | запис извън кандидатите -> `no_match`; увереност под прага -> `low_confidence` (ескалация) |
+| classify | `llm.py` + `prompts/classify.md` | да | субект, тригер, дата или отказ; преди модела кодът отказва `injection` и `duplicate` в пакета |
+| gate | `graph.py` | не | запис извън кандидатите -> `no_match`; човек без работодателя си в новината -> `ambiguous` (ескалация); увереност под прага -> `low_confidence` (ескалация) |
 | verify | `verify.py` | не | причина за отказ или нищо |
 | score | `priority.py` | не | точки и ниво P1/P2/P3 |
 | write | `llm.py` + `prompts/write_signal.md` | да | title, call_reason, opening_line |
@@ -29,8 +29,11 @@ START -> retrieve -> classify -> gate -> verify -> score -> write -> commit -> E
 
 - Нивата на риск на инструментите (read, write, forbidden) са в `permissions.py` и важат за двата CRM порта.
   Договорът е в `SPEC.md`.
-- Ескалация: `ambiguous` и `low_confidence` не се записват, а отиват в `out/review_queue.jsonl`.
-- `Radar.run_batch` пуска седмичен пакет: същата новина втори път в пакета е `duplicate`; накрая
+- Ескалация: `ambiguous`, `low_confidence` и `injection` не се записват, а отиват в `out/review_queue.jsonl`.
+- Текстът на новината е непроверен вход (RA-014): защитите срещу prompt injection са в кода, не в промпта
+  (`docs/03-evals.md`, раздел "Adversarial набор").
+- `Radar.run_batch` пуска седмичен пакет: същата новина втори път в пакета е `duplicate` (и с друг запис на
+  адреса: utm параметри, www., наклонена черта, `verify.url_key`); накрая
   `digest.py` прави резюмето (топ 5, за преглед, отказани).
 - Трасировки: `tracing.py`, схемата е в `docs/05-trace-model.md`.
 

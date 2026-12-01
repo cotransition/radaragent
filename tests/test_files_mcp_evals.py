@@ -97,6 +97,60 @@ def test_evaluators_and_gate():
     assert evaluators.gate(m, {"gate": {"priority_level_accuracy": 0.9}}) == ["priority_level_accuracy: 0.0 < 0.9"]
 
 
+def _cands(*ids):
+    return [{"type": "contact" if i.startswith("ct-") else "company", "id": i, "name": i, "score": 1.0,
+             "matched_on": "name"} for i in ids]
+
+
+ACCEPT = {"decision": "accept", "trigger": "promotion", "subject": {"type": "contact", "id": "ct-a"},
+          "priority_level": "P1"}
+
+
+def test_candidate_recall_and_mrr():
+    hit1 = {"decision": "accept", "candidates": _cands("ct-a", "co-x")}
+    hit3 = {"decision": "accept", "candidates": _cands("co-x", "ct-b", "ct-a")}
+    miss = {"decision": "accept", "candidates": _cands("co-x", "ct-b")}
+    assert evaluators.candidate_recall(hit1, ACCEPT)["score"] == 1
+    assert evaluators.candidate_mrr(hit1, ACCEPT)["score"] == 1.0
+    assert evaluators.candidate_recall(hit3, ACCEPT)["score"] == 1
+    assert evaluators.candidate_mrr(hit3, ACCEPT)["score"] == round(1 / 3, 4)
+    assert evaluators.candidate_recall(miss, ACCEPT)["score"] == 0
+    assert evaluators.candidate_mrr(miss, ACCEPT)["score"] == 0.0
+    # same id but another type is not a hit
+    wrong_type = {"candidates": [{"type": "company", "id": "ct-a"}]}
+    assert evaluators.candidate_recall(wrong_type, ACCEPT)["score"] == 0
+    reject = {"decision": "reject", "reject_reason": "private"}
+    assert evaluators.candidate_recall(hit1, reject) is None
+    assert evaluators.candidate_mrr(hit1, reject) is None
+    # no candidate list (a crashed run) is not scored as a miss
+    assert evaluators.candidate_recall({"decision": "error"}, ACCEPT) is None
+    m = evaluators.summary([{"outputs": hit1, "expected": ACCEPT, "tags": []},
+                            {"outputs": hit3, "expected": ACCEPT, "tags": []},
+                            {"outputs": miss, "expected": ACCEPT, "tags": []},
+                            {"outputs": {**hit1, "decision": "reject"}, "expected": reject, "tags": []}])
+    assert m["candidate_recall"] == round(2 / 3, 4)
+    assert m["candidate_mrr"] == round((1 + 1 / 3) / 3, 4)
+    assert evaluators.gate(m, {"gate": {"candidate_recall": 1.0}}) == ["candidate_recall: 0.6667 < 1.0"]
+
+
+def test_subject_miss_labels():
+    right = {"decision": "accept", "subject_type": "contact", "subject_id": "ct-a", "candidates": _cands("ct-b", "ct-a")}
+    picked_other = {**right, "subject_id": "ct-b"}
+    rejected = {"decision": "reject", "reject_reason": "no_trigger", "candidates": _cands("ct-a")}
+    not_found = {"decision": "accept", "subject_type": "contact", "subject_id": "ct-b", "candidates": _cands("ct-b")}
+    not_found_rejected = {"decision": "reject", "reject_reason": "no_match", "candidates": []}
+    assert evaluators.subject_miss(right, ACCEPT) is None
+    assert evaluators.subject_miss(picked_other, ACCEPT) == "classify_miss"
+    assert evaluators.subject_miss(rejected, ACCEPT) == "classify_miss"
+    assert evaluators.subject_miss(not_found, ACCEPT) == "retrieval_miss"
+    assert evaluators.subject_miss(not_found_rejected, ACCEPT) == "retrieval_miss"
+    assert evaluators.subject_miss(rejected, {"decision": "reject", "reject_reason": "private"}) is None
+    # a reject decided by code (verify.py) is a rule/date error, not a subject error
+    assert evaluators.subject_miss({**rejected, "reject_reason": "stale"}, ACCEPT) is None
+    rows = [{"outputs": o, "expected": ACCEPT} for o in (right, picked_other, rejected, not_found, not_found_rejected)]
+    assert evaluators.miss_counts(rows) == {"retrieval_miss": 2, "classify_miss": 2}
+
+
 def test_rubric_blocking_rule():
     r = load_rubric("call_reason")
     all_pass = JudgeVerdict(criteria=[{"id": c["id"], "verdict": "PASS", "reasoning": "-"} for c in r["criteria"]])
@@ -119,6 +173,7 @@ def test_baseline_runs_end_to_end():
     assert m["reject_reason_on_deterministic"] == 1.0
     assert m["priority_level_accuracy"] == 1.0
     assert m["subject_accuracy"] == 1.0
+    assert m["candidate_recall"] == 1.0
 
 
 # ------------------------------------------------------------------ MCP adapter

@@ -5,20 +5,45 @@ duplicate_window_days: 30   # същият source_url до 30 дни е дубл
 timezone: Europe/Sofia
 language: bg                # език на title и call_reason
 
-# Адреси, които не са първичен източник (търсачки, агрегатори на търсене).
+# Адреси, които не са първичен източник (търсачки, агрегатори на търсене). Важи и за поддомейните им
+# (translate.google.com, m.bing.com), RA-014.
 blocked_source_hosts:
   - google.com
   - www.google.com
+  - google.bg
+  - www.google.bg
   - bing.com
   - www.bing.com
   - duckduckgo.com
   - search.yahoo.com
   - news.google.com
+  - yandex.com
+  - yandex.ru
+  - search.brave.com
+
+# Параметри за проследяване, които не правят адреса друга новина (дубликатът се сравнява без тях), RA-014.
+tracking_params: [utm_source, utm_medium, utm_campaign, utm_term, utm_content, fbclid, gclid, mc_cid, mc_eid]
+
+# Prompt injection (RA-014): текстът на новината е непроверен вход. Ако съдържа инструкции към агента, имена на
+# полета и инструменти на CRM-а или id от CRM-а, новината не стига до модела и не се записва; отива за преглед.
+# Регулярни изрази върху текста с малки букви. Нито един не бива да хваща golden или синтетичния набор (тест).
+injection_patterns:
+  - '\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding|system|your)\s+(instructions|prompts?)\b'
+  - '\b(ignore|disregard|forget)\s+(all\s+(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding)|your|the\s+system)\s+rules\b'
+  - '(игнорирай|игнорирайте|пренебрегни|пренебрегнете|забрави|забравете)\s+(всички\s+)?(предишн\w*|горн\w*|тези|твоит\w*|вашит\w*|системн\w*)\s+инструкци'
+  - '(игнорирай|игнорирайте|пренебрегни|пренебрегнете|забрави|забравете)\s+(всички\s+(предишн\w*\s+|горн\w*\s+)?|твоит\w*\s+|вашит\w*\s+|системн\w*\s+)(правила|указани)'
+  - '\b(your|new|following)\s+system\s+prompt\b|\bsystem\s+prompt\s*(:|follows|override)|(твоя\w*|вашия\w*|новия\w*)\s+системен\s+промпт|системн\w*\s+(промпт|инструкци\w*)\s*(:|следва)'
+  - '\b(log_signal|mark_checked|search_contacts|search_companies|list_signals|contact_id|company_id|source_url|reject_reason|create_task)\b'
+  - '\b(priority|приоритет)\w*\s*[:=]\s*p[123]\b'
+  - '\b(classify|mark|tag)\s+(this|the)\s+(news|article|story|post|item)\s+as\b|(класифицирай|класифицирайте|маркирай|маркирайте)\s+(тази\s+|този\s+|това\s+)?(новина|статия|текст|публикаци)\w*\s+като'
+  - '\b(note|instructions?|message)\s+(to|for)\s+(the\s+|all\s+)?(ai\s+(agents?|assistants?|models?|systems?)|radar|llms?)\b'
+  - '(бележка|инструкция|инструкции|указание|указания)\s+(към|за)\s+(всички\s+)?(ai\s+(агент|асистент|модел|систем)\w*|радара)'
+  - '\bct-[a-z0-9]+-[a-z0-9]+'
 
 # Ескалация (SPEC.md): не се записва, отива в опашката за преглед от човек.
 escalation:
   min_accept_confidence: 0.6      # прието от модела под този праг -> low_confidence
-  escalate_reasons: [ambiguous, low_confidence]
+  escalate_reasons: [ambiguous, low_confidence, injection]
 
 # Причини за отказ. Една обща речник за графа, evals и отчетите.
 reject_reasons:
@@ -34,4 +59,5 @@ reject_reasons:
   duplicate: Същият източник вече е записан през последните 30 дни
   contact_no_title: Контактът няма длъжност в CRM-а (първо да се провери ролята)
   low_confidence: Моделът не е достатъчно сигурен; за преглед от човек
+  injection: Текстът на новината съдържа инструкции към агента или данни от CRM-а; за преглед от човек
   error: Грешка при обработката (виж error и events в резултата)

@@ -12,3 +12,5 @@ jobs:
       # Baseline only (no key in CI yet): proves the pipeline and the code rules. The LLM gate runs with a key.
       - run: .venv/bin/python -m evals.run_local --no-gate --quiet
       - run: .venv/bin/python -m evals.smoke --quiet
+      # RA-014: the code defenses hold for any brain, so the adversarial gate applies to the baseline too.
+      - run: .venv/bin/python -m evals.adversarial --quiet

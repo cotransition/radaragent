@@ -93,7 +93,7 @@ def run(client: Client, prefix: str, path=dataset.DEFAULT):
     return evaluate(
         target,
         data=dataset_name(meta),
-        evaluators=[_wrap(f) for f in evaluators.PER_EXAMPLE],
+        evaluators=[_wrap(f) for f in evaluators.PER_EXAMPLE + evaluators.RETRIEVAL],
         summary_evaluators=[summary_eval],
         experiment_prefix=prefix,
         metadata={

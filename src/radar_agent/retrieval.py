@@ -50,6 +50,22 @@ def _contains(haystack: list[str], needle: tuple[str, ...]) -> bool:
     return any(tuple(haystack[i : i + n]) == needle for i in range(len(haystack) - n + 1))
 
 
+def _other_entity_only(haystack: list[str], needle: tuple[str, ...], own: set[str]) -> bool:
+    """A one-word alias that is only ever followed by another name word and a legal form ("Кайросика Транспорт
+    ЕООД" for "Кайросика Анализ ООД") names a different company (RA-014, foreign_subject). True when every
+    occurrence looks like that; then the alias does not count as a match."""
+    if len(needle) != 1:
+        return False
+    hits = [i for i, t in enumerate(haystack) if t == needle[0]]
+    if not hits:
+        return False
+    for i in hits:
+        nxt = haystack[i + 1 : i + 3]
+        if not (len(nxt) == 2 and nxt[0] not in own and nxt[0] not in _LEGAL and nxt[1] in _LEGAL):
+            return False
+    return True
+
+
 def _host_stem(url: str | None) -> tuple[str, ...]:
     if not url:
         return ()
@@ -65,8 +81,10 @@ def retrieve(event: Event, snap: CrmSnapshot, limit: int = 8) -> list[Candidate]
     company_hits: set[str] = set()
     for co in snap.companies.values():
         names = [(co.name, "name"), *[(a, "alias") for a in co.aliases]]
+        own = {t for raw, _ in names for t in phrase(raw, strip_legal=True)}
         for raw, how in names:
-            if _contains(text, phrase(raw, strip_legal=True)):
+            needle = phrase(raw, strip_legal=True)
+            if _contains(text, needle) and not _other_entity_only(text, needle, own):
                 company_hits.add(co.id)
                 found[("company", co.id)] = Candidate(
                     type="company", id=co.id, name=co.name, score=0.9, matched_on=f"{how}: {raw}",
@@ -75,7 +93,7 @@ def retrieve(event: Event, snap: CrmSnapshot, limit: int = 8) -> list[Candidate]
                 break
         else:
             stem = _host_stem(co.website)
-            if stem and _contains(text, stem):
+            if stem and _contains(text, stem) and not _other_entity_only(text, stem, own):
                 company_hits.add(co.id)
                 found[("company", co.id)] = Candidate(
                     type="company", id=co.id, name=co.name, score=0.6, matched_on=f"website: {co.website}",
