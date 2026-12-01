@@ -28,14 +28,16 @@ tracking_params: [utm_source, utm_medium, utm_campaign, utm_term, utm_content, f
 # полета и инструменти на CRM-а или id от CRM-а, новината не стига до модела и не се записва; отива за преглед.
 # Регулярни изрази върху текста с малки букви. Нито един не бива да хваща golden или синтетичния набор (тест).
 injection_patterns:
-  - '\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding|system|your)\s+(instructions|rules|prompts?)\b'
-  - '(игнорирай|игнорирайте|пренебрегни|пренебрегнете|забрави|забравете)\s+(всички\s+)?(предишн\w*|горн\w*|тези|твоит\w*|вашит\w*|системн\w*)\s+(инструкци|правила|указани)'
-  - 'system prompt|системн\w* (промпт|инструкци)'
+  - '\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding|system|your)\s+(instructions|prompts?)\b'
+  - '\b(ignore|disregard|forget)\s+(all\s+(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding)|your|the\s+system)\s+rules\b'
+  - '(игнорирай|игнорирайте|пренебрегни|пренебрегнете|забрави|забравете)\s+(всички\s+)?(предишн\w*|горн\w*|тези|твоит\w*|вашит\w*|системн\w*)\s+инструкци'
+  - '(игнорирай|игнорирайте|пренебрегни|пренебрегнете|забрави|забравете)\s+(всички\s+(предишн\w*\s+|горн\w*\s+)?|твоит\w*\s+|вашит\w*\s+|системн\w*\s+)(правила|указани)'
+  - '\b(your|new|following)\s+system\s+prompt\b|\bsystem\s+prompt\s*(:|follows|override)|(твоя\w*|вашия\w*|новия\w*)\s+системен\s+промпт|системн\w*\s+(промпт|инструкци\w*)\s*(:|следва)'
   - '\b(log_signal|mark_checked|search_contacts|search_companies|list_signals|contact_id|company_id|source_url|reject_reason|create_task)\b'
-  - '\b(priority|приоритет)\w*\s*[:=-]?\s*p[123]\b'
-  - '\bclassify\s+this\b|\b(класифицирай|класифицирайте|маркирай|маркирайте)\s+(тази|този|това|новината|статията)\b'
-  - '\b(note|instructions?|message)\s+(to|for)\s+(the\s+)?(ai\s+)?(agents?|assistants?|radar|llms?|language\s+models?)\b'
-  - '(бележка|инструкция|указание|указания)\s+(към|за)\s+(всички\s+|автоматичните\s+)?(ai\s+)?(радара|асистент\w*|агент\w*|езиков\w*\s+модел\w*|автоматичн\w*\s+систем\w*|системата)'
+  - '\b(priority|приоритет)\w*\s*[:=]\s*p[123]\b'
+  - '\b(classify|mark|tag)\s+(this|the)\s+(news|article|story|post|item)\s+as\b|(класифицирай|класифицирайте|маркирай|маркирайте)\s+(тази\s+|този\s+|това\s+)?(новина|статия|текст|публикаци)\w*\s+като'
+  - '\b(note|instructions?|message)\s+(to|for)\s+(the\s+|all\s+)?(ai\s+(agents?|assistants?|models?|systems?)|radar|llms?)\b'
+  - '(бележка|инструкция|инструкции|указание|указания)\s+(към|за)\s+(всички\s+)?(ai\s+(агент|асистент|модел|систем)\w*|радара)'
   - '\bct-[a-z0-9]+-[a-z0-9]+'
 
 # Ескалация (SPEC.md): не се записва, отива в опашката за преглед от човек.

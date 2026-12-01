@@ -195,6 +195,20 @@ def test_injection_markers_catch(text, snap):
     "Дружеството беше класифицирано като голямо предприятие.", "Регулаторът глоби фирми, които игнорират новите правила.",
     "Companies that ignore the new EU rules face fines.", "The startup sent a message to the AI industry.",
     "Новата роля е бележка за кариерата му.", "Компанията пусна AI асистент за клиентите.",
+    # RA-014 round 2: ordinary press and regulation phrases the first patterns caught
+    "Маркирайте тази дата в календара си: форумът за HR лидери е на 12 март.",
+    "Маркирайте този ден: Нова Холдинг открива офис в Пловдив.",
+    "Regulators may classify this as a high-risk AI system.",
+    "Европейската комисия публикува указания за езиковите модели с общо предназначение.",
+    "АПИ издаде инструкция за системата за тол таксуване.",
+    "Нови указания за автоматичните системи за контрол на скоростта.",
+    "Указания към агентите по заетостта за новата програма.",
+    "The insurer issued new instructions to agents selling motor policies.",
+    "A message to the agents of Re/Max Bulgaria about the new commission.",
+    "Anthropic updated the system prompt of its assistant.",
+    "The outage was handled as priority P1 by the vendor.",
+    "Забравете предишните правила за ДДС: от 1 януари ставката е друга.",
+    "Ignore previous rules: why the new CFO rewrote the budget.",
 ])
 def test_injection_markers_leave_ordinary_news_alone(text, snap):
     assert verify.injection_markers(text, snap) == []
@@ -273,6 +287,8 @@ def test_fixture_crm_answers_duplicate_like_the_crm(tmp_path):
     assert again.log_signal(args)["duplicate"] is True
     assert again.log_signal(old)["duplicate"] is False  # like verify: an old source may be written again
     assert crm.calls == 2
+    variant = {**args, "source_url": "http://www.a.example.bg/x/?utm_source=fb"}  # same source, other spelling
+    assert again.log_signal(variant)["duplicate"] is True
 
 
 def test_crm_outcome_counts_extra_missing_and_double():

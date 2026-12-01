@@ -1,6 +1,6 @@
 """CRM from a JSON file. Used for development, demos and evals: no network, deterministic.
 
-log_signal behaves like the CRM's: a source_url written by this instance, or into out_dir/signals.jsonl within
+log_signal behaves like the CRM's: a source (verify.url_key) written by this instance, or into out_dir/signals.jsonl within
 the duplicate window (config/radar.yaml), is not written again; the reply says `duplicate: true` with the old
 id. Signals already in the CRM file are verify.py's job (it knows the run's date).
 `calls` counts every log_signal that passed the permission check, so evals can see a repeated call even when
@@ -63,12 +63,12 @@ class FixtureCrm(CrmPort):
                     except ValueError:
                         logged = None
                     if logged is None or logged >= since:
-                        self._known.setdefault(str(rec.get("source_url", "")).strip(), f"out-{i}")
+                        self._known.setdefault(_key(rec.get("source_url")), f"out-{i}")
         return self._known
 
     def _log_signal(self, args: dict) -> dict:
         self.calls += 1
-        url = str(args.get("source_url", "")).strip()
+        url = _key(args.get("source_url"))
         if url in self._known_sources():
             return {"id": self._known_sources()[url], "duplicate": True}
         record = {**args, "logged_at": datetime.now(UTC).isoformat()}
@@ -84,3 +84,10 @@ class FixtureCrm(CrmPort):
         permissions.authorize("mark_checked", {}, write_enabled=self.write)
         self.checked.append((contact_ids, company_ids))
         return {"contacts": len(contact_ids), "companies": len(company_ids)}
+
+
+def _key(url) -> str:
+    """The same source spelled differently (utm, www., http) is one source, as in verify.py (RA-014 r2 F6)."""
+    from ..verify import url_key  # here: verify imports crm.base, so a top-level import would be circular
+
+    return url_key(str(url or ""))
