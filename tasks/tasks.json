@@ -175,7 +175,7 @@
       "wave": 2,
       "lane": "agent",
       "owner": "agent",
-      "status": "todo",
+      "status": "done",
       "depends_on": [],
       "done_when": [
         "evaluators: candidate_recall (expected subject id among retrieve candidates) and candidate_mrr (1/rank) for accept cases",

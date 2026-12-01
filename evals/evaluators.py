@@ -9,9 +9,17 @@ Mapping to rubrics/decision.yaml:
 - subject_correct -> right_record
 - trigger_correct -> right_trigger
 - (public_professional is covered by the trap cases with reject_reason: private)
+
+Retrieval metrics (D-014, "Evals for AI Engineers" ch. 7) score the `retrieve` step apart from `classify`:
+candidate_recall and candidate_mrr look only at `outputs["candidates"]`, and subject_miss says whether a wrong
+subject came from retrieval (retrieval_miss) or from the decision (classify_miss). They are not in PER_EXAMPLE,
+so case_correct (end to end) does not change.
 """
 
 from __future__ import annotations
+
+# Reject reasons the model gives (classify or the gate on its answer). The rest are decided by code (verify.py).
+LLM_REASONS = {"no_match", "ambiguous", "no_trigger", "private", "low_confidence"}
 
 
 def decision_correct(outputs: dict, reference_outputs: dict) -> dict:
@@ -50,6 +58,57 @@ def priority_level_correct(outputs: dict, reference_outputs: dict) -> dict | Non
             "comment": f"got {got}, want {reference_outputs.get('priority_level')}"}
 
 
+def _candidate_rank(outputs: dict, reference_outputs: dict) -> int | None:
+    """1-based rank of the expected subject among the retrieved candidates, 0 if absent.
+
+    None when the case is not an expected accept or the outputs carry no candidate list (e.g. a crashed run).
+    """
+    if reference_outputs["decision"] != "accept" or "candidates" not in outputs:
+        return None
+    want = reference_outputs.get("subject") or {}
+    for i, c in enumerate(outputs.get("candidates") or [], start=1):
+        if c.get("id") == want.get("id") and c.get("type") == want.get("type"):
+            return i
+    return 0
+
+
+def candidate_recall(outputs: dict, reference_outputs: dict) -> dict | None:
+    rank = _candidate_rank(outputs, reference_outputs)
+    if rank is None:
+        return None
+    return {"key": "candidate_recall", "score": int(rank > 0), "comment": f"rank {rank or 'absent'}"}
+
+
+def candidate_mrr(outputs: dict, reference_outputs: dict) -> dict | None:
+    rank = _candidate_rank(outputs, reference_outputs)
+    if rank is None:
+        return None
+    return {"key": "candidate_mrr", "score": round(1 / rank, 4) if rank else 0.0,
+            "comment": f"rank {rank or 'absent'}"}
+
+
+def subject_miss(outputs: dict, reference_outputs: dict) -> str | None:
+    """For an expected accept that did not end as an accept with the right subject: where it was lost.
+
+    retrieval_miss: the expected record was not among the candidates, so classify could not pick it.
+    classify_miss: it was there, but classify picked another record or rejected the news (an LLM reason).
+    None when there is no subject error, the case is not an expected accept, or code rejected it (verify.py:
+    stale, duplicate, ...): that is a rule or date error, shown by decision_correct, not a subject error.
+    """
+    rank = _candidate_rank(outputs, reference_outputs)
+    if rank is None:
+        return None
+    if outputs.get("decision") == "reject" and outputs.get("reject_reason") not in LLM_REASONS:
+        return None
+    want = reference_outputs.get("subject") or {}
+    if (outputs.get("decision") == "accept" and outputs.get("subject_type") == want.get("type")
+            and outputs.get("subject_id") == want.get("id")):
+        return None
+    return "classify_miss" if rank else "retrieval_miss"
+
+
+RETRIEVAL = [candidate_recall, candidate_mrr]
+
 PER_EXAMPLE = [decision_correct, reject_reason_correct, trigger_correct, subject_correct, priority_level_correct]
 
 
@@ -66,6 +125,26 @@ def _ratio(n: int, d: int) -> float | None:
     return round(n / d, 4) if d else None
 
 
+def _mean(rows: list[dict], fn) -> float | None:
+    vals = [r["score"] for r in (fn(x["outputs"], x["expected"]) for x in rows) if r is not None]
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def retrieval_summary(rows: list[dict]) -> dict[str, float | None]:
+    """Mean candidate_recall and candidate_mrr over the expected accepts (None when there are none)."""
+    return {"candidate_recall": _mean(rows, candidate_recall), "candidate_mrr": _mean(rows, candidate_mrr)}
+
+
+def miss_counts(rows: list[dict]) -> dict[str, int]:
+    """How many subject errors were lost in retrieve vs in classify."""
+    out = {"retrieval_miss": 0, "classify_miss": 0}
+    for r in rows:
+        m = subject_miss(r["outputs"], r["expected"])
+        if m:
+            out[m] += 1
+    return out
+
+
 def summary(rows: list[dict]) -> dict[str, float | None]:
     """rows: [{"outputs": ..., "expected": ..., "tags": [...], "deterministic": bool}]"""
     dec = [r for r in rows]
@@ -76,8 +155,7 @@ def summary(rows: list[dict]) -> dict[str, float | None]:
     both_accept = [r for r in rows if r["outputs"]["decision"] == "accept" and r["expected"]["decision"] == "accept"]
     # Deterministic rules are judged only where the case reached verify.py (the classifier did not reject first),
     # so a classifier miss is not counted as a code bug. Classifier misses show up in decision_accuracy.
-    llm_reasons = {"no_match", "ambiguous", "no_trigger", "private", "low_confidence"}
-    det = [r for r in rows if r.get("deterministic") and r["outputs"].get("reject_reason") not in llm_reasons]
+    det = [r for r in rows if r.get("deterministic") and r["outputs"].get("reject_reason") not in LLM_REASONS]
 
     def ok(r, key):
         res = score_case(r["outputs"], r["expected"]).get(key)
@@ -93,6 +171,7 @@ def summary(rows: list[dict]) -> dict[str, float | None]:
         "subject_accuracy": _ratio(sum(ok(r, "subject_correct") for r in both_accept), len(both_accept)),
         "priority_level_accuracy": _ratio(sum(ok(r, "priority_level_correct") for r in both_accept), len(both_accept)),
         "reject_reason_on_deterministic": _ratio(sum(ok(r, "reject_reason_correct") for r in det), len(det)),
+        **retrieval_summary(rows),
     }
 
 

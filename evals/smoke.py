@@ -27,6 +27,7 @@ from . import dataset, evaluators
 REPORTS = Path(__file__).parent / "reports"
 WORLD_CRM = DATA_DIR / "world" / "crm.json"
 SLICES = ["kind", "trap", "trigger", "language", "age", "date_in_text", "subject_type"]
+RETRIEVAL_SLICES = {"trigger", "language", "subject_type"}  # D-014: candidate_recall / candidate_mrr per slice
 
 
 class CachingBrain:
@@ -79,14 +80,16 @@ def run_batches(radar: Radar, batches: list[dict], by_id: dict) -> list[dict]:
     return rows
 
 
-def slice_table(rows: list[dict], dim: str) -> list[tuple[str, int, float]]:
+def slice_table(rows: list[dict], dim: str) -> list[tuple]:
+    """(value, cases, correct end to end, candidate_recall, candidate_mrr) per value of the dimension."""
     groups = defaultdict(list)
     for r in rows:
         groups[str((r["dims"] or {}).get(dim))].append(r)
     out = []
     for k, rs in sorted(groups.items()):
         ok = sum(1 for r in rs if evaluators.case_correct(r["outputs"], r["expected"]))
-        out.append((k, len(rs), round(ok / len(rs), 3)))
+        ret = evaluators.retrieval_summary([r for r in rs if not r["error"]])
+        out.append((k, len(rs), round(ok / len(rs), 3), ret["candidate_recall"], ret["candidate_mrr"]))
     return out
 
 
@@ -104,11 +107,20 @@ def report(brain: str, rows, brows, metrics) -> str:
               f"| batches | {n} |",
               f"| top5_precision (mean) | {round(sum(top) / len(top), 3) if top else None} |",
               f"| in-batch duplicate caught | {sum(dup)}/{len(dup)} (N/A: {na}, the first copy was not accepted) |"]
+    misses = evaluators.miss_counts([r for r in rows if not r["error"]])
+    L += ["", "## Subject errors (D-014)", "", "| Kind | Count |", "|---|---|"]
+    L += [f"| {k} | {v} |" for k, v in misses.items()]
     L += ["", "## Correct end to end, by slice", "",
-          "Correct = right decision, and for accepts right trigger, subject and level; for rejects right reason.", ""]
+          "Correct = right decision, and for accepts right trigger, subject and level; for rejects right reason.",
+          "candidate_recall / candidate_mrr: over the expected accepts in the slice (None = no accepts).", ""]
     for dim in SLICES:
-        L += [f"### {dim}", "", "| Value | Cases | Correct |", "|---|---|---|"]
-        L += [f"| {k} | {n} | {acc} |" for k, n, acc in slice_table(rows, dim)]
+        if dim in RETRIEVAL_SLICES:
+            L += [f"### {dim}", "", "| Value | Cases | Correct | candidate_recall | candidate_mrr |",
+                  "|---|---|---|---|---|"]
+            L += [f"| {k} | {n} | {acc} | {rec} | {mrr} |" for k, n, acc, rec, mrr in slice_table(rows, dim)]
+        else:
+            L += [f"### {dim}", "", "| Value | Cases | Correct |", "|---|---|---|"]
+            L += [f"| {k} | {n} | {acc} |" for k, n, acc, *_ in slice_table(rows, dim)]
         L.append("")
     errs = Counter(f"{r['expected'].get('reject_reason') or r['expected'].get('trigger')} -> "
                    f"{r['outputs'].get('reject_reason') or r['outputs'].get('trigger')}"
