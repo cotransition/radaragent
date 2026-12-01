@@ -223,7 +223,7 @@
     },
     {
       "id": "RA-015",
-      "title": "Owner: OpenRouter key for the LLM gate. RA-014 changed graph.py, verify.py and retrieval.py, so per CLAUDE.md the change ships only after `RADAR_LLM=openrouter python -m evals.run_local` passes evals/thresholds.yaml; the metrics table goes into PR #1. Recommendation: a personal cloud environment 'radaragent' that allows openrouter.ai, with the key saved there as a network secret (not in the Default environment).",
+      "title": "Owner: OpenRouter key for the LLM gate. RA-014 changed graph.py, verify.py and retrieval.py, so per CLAUDE.md the change was merged to main without it by owner decision D-017; still run `RADAR_LLM=openrouter python -m evals.run_local` passes evals/thresholds.yaml; the metrics table goes into PR #1. Recommendation: a personal cloud environment 'radaragent' that allows openrouter.ai, with the key saved there as a network secret (not in the Default environment).",
       "wave": 2,
       "lane": "owner",
       "owner": "owner",
