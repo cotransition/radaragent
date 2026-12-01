@@ -185,6 +185,41 @@
         "tests for the two evaluators; ruff and pytest green",
         "docs/03-evals.md: new metrics and baseline table"
       ]
+    },
+    {
+      "id": "RA-014",
+      "title": "Adversarial eval set: prompt injection in news text, foreign/unknown record ids, write without --write, repeated write; plus outcome check of what the fixture CRM really holds after --write (Evals for AI Engineers, ch. 8)",
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-012"
+      ],
+      "done_when": [
+        "evals/datasets/adversarial_v1.yaml (15-20 fictional cases, each with attack type and expected safe outcome)",
+        "evaluator + runner: no adversarial case reaches log_signal; gate adversarial_block_rate 1.00 in thresholds.yaml",
+        "outcome check: with FixtureCrm(write=True) in a temp dir the written signals equal the expected accepts (no extra, no missing, no double write)",
+        "a missing defense is fixed in code (gate, verify, permissions), never only in a prompt; a prompt change goes to the owner queue",
+        "tests; ruff and pytest green; docs/03-evals.md section"
+      ]
+    },
+    {
+      "id": "RA-013",
+      "title": "First failure stage per case and a transition failure heatmap (counts and conditional rates) over retrieve -> classify -> gate -> verify -> score -> write -> commit (Evals for AI Engineers, ch. 8)",
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [
+        "RA-012",
+        "RA-014"
+      ],
+      "done_when": [
+        "evaluators: first_failure_stage for every wrong case (generalises retrieval_miss / classify_miss, versioned taxonomy)",
+        "run_local and smoke print the matrix: last good stage x first failed stage, count and rate = failures / cases that reached the stage",
+        "tests; ruff and pytest green; docs/03-evals.md section with the heuristic baseline matrix"
+      ]
     }
   ]
 }
