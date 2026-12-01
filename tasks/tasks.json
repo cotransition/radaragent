@@ -1,6 +1,6 @@
 {
   "project": "radaragent",
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "waves": {
     "1": "Agent in a vacuum",
     "2": "LLM and calibration",
@@ -167,6 +167,23 @@
       "depends_on": [],
       "done_when": [
         "decision in docs/decisions.md"
+      ]
+    },
+    {
+      "id": "RA-012",
+      "title": "Retrieval metrics in evals: candidate_recall and candidate_mrr per case, separate from the LLM decision (Evals for AI Engineers, ch. 7)",
+      "wave": 2,
+      "lane": "agent",
+      "owner": "agent",
+      "status": "todo",
+      "depends_on": [],
+      "done_when": [
+        "evaluators: candidate_recall (expected subject id among retrieve candidates) and candidate_mrr (1/rank) for accept cases",
+        "run_local and smoke report both, smoke also per slice (trigger, language, subject type)",
+        "an error on subject is labelled retrieval_miss or classify_miss in the report",
+        "thresholds.yaml: candidate_recall gate at the measured baseline (heuristic) rounded down",
+        "tests for the two evaluators; ruff and pytest green",
+        "docs/03-evals.md: new metrics and baseline table"
       ]
     }
   ]
