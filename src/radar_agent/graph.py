@@ -13,6 +13,9 @@
 - write:    title, call_reason, opening_line (prompts/write_signal.md)
 - commit:   builds the log_signal arguments; writes to the CRM only with write=True (permissions.py)
 
+A reject carries where it was decided (rejected_at: node, rejected_by: model or code), so evals can find the
+first failed stage (RA-013, docs/03-evals.md).
+
 Escalation (SPEC.md): an `ambiguous` reject or an accept below the confidence floor is not written; it goes to
 the review queue (a local JSONL file) for a person to decide. Traces: docs/05-trace-model.md.
 
@@ -56,6 +59,7 @@ class RadarState(TypedDict, total=False):
     classification: Classification
     reject_reason: str | None
     code_reject: str | None  # a reject classify decided in code, before the model (CODE_REJECTS)
+    rejected_at: tuple[str, str]  # (node, "model" | "code") that decided the reject, for evals (RA-013)
     escalated: bool
     session: set  # URLs already handled in this batch (accepted or escalated); one set per run_batch
     priority: object
@@ -141,10 +145,12 @@ class Radar:
             c = s["classification"]
             allowed = {x.id: x for x in s["candidates"]}
             key = verify.url_key(s["event"].url)
+            at = ("gate", "code")
             if s.get("code_reject") in CODE_REJECTS:  # set by code only; a model cannot claim these reasons
-                reason = s["code_reject"]
+                reason, at = s["code_reject"], ("classify", "code")
             elif c.decision == "reject":
                 reason = c.reject_reason if c.reject_reason in LLM_REJECT_REASONS else "no_trigger"
+                at = ("classify", "model")
             elif (c.contact_id and c.contact_id not in allowed) or (c.company_id and c.company_id not in allowed):
                 tracing.event("invalid_record", contact_id=c.contact_id, company_id=c.company_id)
                 reason = "no_match"
@@ -157,12 +163,12 @@ class Radar:
             else:
                 return {"reject_reason": None, "escalated": False}
             if reason == "duplicate":
-                return {"reject_reason": reason, "escalated": False}
+                return {"reject_reason": reason, "escalated": False, "rejected_at": at}
             escalated = reason in self.escalate_reasons
             if escalated:
                 tracing.event("escalated", reason=reason, confidence=c.confidence, trigger=c.trigger)
                 s["session"].add(key)  # queued once per batch
-            return {"reject_reason": reason, "escalated": escalated}
+            return {"reject_reason": reason, "escalated": escalated, "rejected_at": at}
 
         def n_verify(s: RadarState) -> RadarState:
             c = s["classification"]
@@ -176,7 +182,7 @@ class Radar:
                 )
             if reason:
                 tracing.event("verify_reject", reason=reason, trigger=c.trigger, event_date=c.event_date)
-            return {"reject_reason": reason}
+            return {"reject_reason": reason, "rejected_at": ("verify", "code")}
 
         def n_score(s: RadarState) -> RadarState:
             c = s["classification"]
@@ -209,7 +215,8 @@ class Radar:
                 reply = self.crm.log_signal(args) or {}
                 if reply.get("duplicate"):  # the CRM knew this source already: nothing new was written
                     tracing.event("crm_duplicate", signal_id=reply.get("id"))
-                    return {"result": _result({**s, "reject_reason": "duplicate"}, decision="reject")}
+                    return {"result": _result({**s, "reject_reason": "duplicate", "rejected_at": ("commit", "code")},
+                                              decision="reject")}
                 written = True
             result = _result(s, decision="accept")
             result.log_signal_args = args
@@ -280,6 +287,8 @@ def _result(s: RadarState, *, decision: str) -> RadarResult:
         decision=decision,
         reject_reason=None if accept else (s.get("reject_reason") or (c.reject_reason if c else None)),
         escalated=bool(s.get("escalated")) and not accept,
+        rejected_at=None if accept else (s.get("rejected_at") or (None, None))[0],
+        rejected_by=None if accept else (s.get("rejected_at") or (None, None))[1],
         trigger=c.trigger if c else None,
         subject_type=subject_type,
         subject_id=subject_id,

@@ -125,6 +125,10 @@ class RadarResult(BaseModel):
     decision: Decision
     reject_reason: str | None = None
     escalated: bool = False  # waits for a person (review queue), see SPEC.md
+    # Where a reject was decided (RA-013): the graph node (classify, gate, verify, commit) and by whom (model or
+    # code). A code reject in the classify node (injection, a repeat in the batch) runs before the model.
+    rejected_at: str | None = None
+    rejected_by: Literal["model", "code"] | None = None
     trigger: str | None = None
     subject_type: SubjectType | None = None
     subject_id: str | None = None

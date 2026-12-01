@@ -84,6 +84,7 @@ def report(name: str, meta: dict, rows: list[dict], metrics: dict, failed: list[
               "retrieval_miss: the expected record was not among the candidates; classify_miss: it was there, but "
               "classify picked another record or rejected the news. Rejects by code rules (verify.py) are not counted here.", "",
               "| Kind | Count |", "|---|---|", *[f"| {k} | {v} |" for k, v in misses.items()]]
+    lines += ["", "## First failure stage (RA-013)", "", *evaluators.matrix_markdown(evaluators.transition_matrix(rows))]
     if failed:
         lines += ["", "## Gate failures", *[f"- {f}" for f in failed]]
     judged = [r for r in rows if "call_reason_rubric" in r["scores"]]
@@ -100,8 +101,11 @@ def report(name: str, meta: dict, rows: list[dict], metrics: dict, failed: list[
         probs = [s.get("comment", k) for k, s in r["scores"].items() if s.get("score") == 0]
         if r["error"]:
             probs.append(r["error"])
-        elif miss := evaluators.subject_miss(o, e):
-            probs.append(miss)
+        else:
+            if miss := evaluators.subject_miss(o, e):
+                probs.append(miss)
+            if ff := evaluators.first_failure_stage(o, e):
+                probs.append(f"first failure: {ff['stage']}")
         lines.append(f"| {r['id']} | {want} | {got} | {'; '.join(probs)} |")
     return "\n".join(lines) + "\n"
 
@@ -125,6 +129,9 @@ def main(argv: list[str] | None = None) -> int:
     rows = run(brain, cases, crm_path)
     if a.judge and settings.llm != "heuristic":
         judge_rows(rows, cases, crm_path, settings)
+    for r in rows:
+        r["first_failure"] = None if r["error"] else evaluators.first_failure_stage(r["outputs"], r["expected"])
+    stages = evaluators.transition_matrix(rows)
     metrics = evaluators.summary([r for r in rows if not r["error"]])
     failed = evaluators.gate(metrics, thresholds)
     if any(r["error"] for r in rows):
@@ -140,7 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     md = report(brain.name, meta, rows, metrics, failed, base_metrics)
     (REPORTS / f"{stamp}-{safe}.md").write_text(md, encoding="utf-8")
     (REPORTS / f"{stamp}-{safe}.json").write_text(
-        json.dumps({"brain": brain.name, "metrics": metrics, "failed": failed, "rows": rows}, ensure_ascii=False,
+        json.dumps({"brain": brain.name, "metrics": metrics, "failed": failed, "stages": stages, "rows": rows},
+                   ensure_ascii=False,
                    indent=1, default=str), encoding="utf-8")
     if not a.quiet:
         print(md)

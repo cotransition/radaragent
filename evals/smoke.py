@@ -110,6 +110,8 @@ def report(brain: str, rows, brows, metrics) -> str:
     misses = evaluators.miss_counts([r for r in rows if not r["error"]])
     L += ["", "## Subject errors (D-014)", "", "| Kind | Count |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in misses.items()]
+    L += ["", "## First failure stage (RA-013, single cases)", "",
+          *evaluators.matrix_markdown(evaluators.transition_matrix(rows))]
     L += ["", "## Correct end to end, by slice", "",
           "Correct = right decision, and for accepts right trigger, subject and level; for rejects right reason.",
           "candidate_recall / candidate_mrr: over the expected accepts in the slice (None = no accepts).", ""]
@@ -154,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
     safe = brain.name.replace("/", "_").replace(":", "_")
     (REPORTS / f"smoke-{safe}-{stamp}.md").write_text(md, encoding="utf-8")
     (REPORTS / f"smoke-{safe}-{stamp}.json").write_text(
-        json.dumps({"metrics": metrics, "rows": rows, "batches": brows}, ensure_ascii=False, default=str), encoding="utf-8")
+        json.dumps({"metrics": metrics, "stages": evaluators.transition_matrix(rows), "rows": rows, "batches": brows},
+                   ensure_ascii=False, default=str), encoding="utf-8")
     if not a.quiet:
         print(md)
     return 1 if any(r["error"] for r in rows) else 0

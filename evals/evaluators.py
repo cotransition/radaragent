@@ -93,18 +93,187 @@ def subject_miss(outputs: dict, reference_outputs: dict) -> str | None:
     retrieval_miss: the expected record was not among the candidates, so classify could not pick it.
     classify_miss: it was there, but classify picked another record or rejected the news (an LLM reason).
     None when there is no subject error, the case is not an expected accept, or code rejected it (verify.py:
-    stale, duplicate, ...): that is a rule or date error, shown by decision_correct, not a subject error.
+    stale, duplicate, ...; the gate's name_only_match `ambiguous`): that is a rule error, shown by
+    decision_correct and first_failure_stage, not a subject error.
     """
     rank = _candidate_rank(outputs, reference_outputs)
     if rank is None:
         return None
-    if outputs.get("decision") == "reject" and outputs.get("reject_reason") not in LLM_REASONS:
+    if outputs.get("decision") == "reject" and not _model_reject(outputs):
         return None
     want = reference_outputs.get("subject") or {}
     if (outputs.get("decision") == "accept" and outputs.get("subject_type") == want.get("type")
             and outputs.get("subject_id") == want.get("id")):
         return None
     return "classify_miss" if rank else "retrieval_miss"
+
+
+# ---------------------------------------------------------------------- first failure stage (RA-013, D-016)
+
+# Version of the stage taxonomy below. A change in what a stage means, in STAGE_OF_REASON or in the order bumps it,
+# so matrices from different versions are never compared as if they were the same.
+STAGE_TAXONOMY_VERSION = 1
+STAGES = ("retrieve", "classify", "gate", "verify", "score", "write", "commit")
+_ORDER = {s: float(i) for i, s in enumerate(STAGES)}
+# Code checks that run in the classify node BEFORE the model is called (graph.py n_classify). They are attributed
+# to the code stage that owns the rule, but sit before classify in the order: the model never saw the text.
+PRE_MODEL = 0.5
+PRE_MODEL_STAGE = {"injection": "gate", "duplicate": "verify"}
+# Which stage should produce an expected reject reason. Model reasons belong to classify; the gate's own checks
+# (low_confidence) to the gate; the CRM and radar rules (verify.py) to verify.
+STAGE_OF_REASON = {
+    "no_match": ("classify", 1.0), "ambiguous": ("classify", 1.0), "no_trigger": ("classify", 1.0),
+    "private": ("classify", 1.0), "injection": ("gate", PRE_MODEL), "low_confidence": ("gate", 2.0),
+}
+
+
+def _reject_stage(outputs: dict) -> tuple[str, float]:
+    """(stage, order) where the actual reject was decided, from rejected_at / rejected_by (graph.py).
+
+    A code reject in the classify node (injection, a repeat in the batch) is the code stage's, not classify's.
+    The gate's `no_match` (a record outside the candidates) is the model's wrong pick: classify.
+    Outputs without the fields (older reports) are read from the reason: a model reason is classify's, injection
+    is the gate's, the rest verify's.
+    """
+    reason, at, by = outputs.get("reject_reason"), outputs.get("rejected_at"), outputs.get("rejected_by")
+    if at is None:
+        if reason in LLM_REASONS - {"low_confidence"}:
+            return "classify", _ORDER["classify"]
+        if reason == "low_confidence":
+            return "gate", _ORDER["gate"]
+        if reason == "injection":
+            return "gate", PRE_MODEL
+        return "verify", _ORDER["verify"]
+    if at == "classify" and by == "code":
+        return PRE_MODEL_STAGE.get(reason, "gate"), PRE_MODEL
+    if at == "gate" and reason == "no_match":  # the model picked a record outside the candidates; the gate refused
+        return "classify", _ORDER["classify"]
+    return at, _ORDER.get(at, _ORDER["verify"])
+
+
+def _expected_stage(reason: str | None) -> tuple[str, float]:
+    return STAGE_OF_REASON.get(reason or "", ("verify", _ORDER["verify"]))
+
+
+def _last_good(order: float) -> str:
+    """The stage before a failure at `order` in the run's own path; 'start' before retrieve."""
+    prev = [s for s in STAGES if _ORDER[s] < order]
+    return prev[-1] if prev else "start"
+
+
+def first_failure_stage(outputs: dict, reference_outputs: dict) -> dict | None:
+    """The first stage of retrieve -> classify -> gate -> verify -> score -> write -> commit that went wrong.
+
+    None for a correct case. Otherwise {"key", "stage", "last_good", "order", "comment"}; stage "error" for a run
+    that crashed (it has no path to read). Rules (taxonomy v1, docs/03-evals.md):
+    - expected accept: the record not among the candidates -> retrieve; a reject -> the stage that decided it
+      (a code reject is never classify's, except the gate's no_match: the model's pick); wrong subject or
+      trigger -> classify; wrong level -> score; no text -> write; log_signal arguments about another record or
+      trigger -> commit.
+    - expected reject: accepted -> the stage that owns the expected reason; another reason -> the earlier of the
+      stage that rejected and the stage that owns the expected reason.
+    """
+    def out(stage: str, order: float, comment: str) -> dict:
+        last = "start" if stage == "error" else _last_good(order)
+        return {"key": "first_failure_stage", "stage": stage, "last_good": last, "order": order, "comment": comment}
+
+    got, want = outputs.get("decision"), reference_outputs["decision"]
+    if got not in ("accept", "reject") or outputs.get("reject_reason") == "error":  # run_batch keeps a crash as a reject
+        return out("error", -1.0, f"decision {got} {outputs.get('error') or ''}".strip())
+    if want == "accept":
+        rank = _candidate_rank(outputs, reference_outputs)
+        if rank == 0:
+            return out("retrieve", _ORDER["retrieve"], "expected record not among the candidates")
+        if got == "reject":
+            stage, order = _reject_stage(outputs)
+            return out(stage, order, f"rejected {outputs.get('reject_reason')}")
+        subj = reference_outputs.get("subject") or {}
+        if (outputs.get("subject_type"), outputs.get("subject_id")) != (subj.get("type"), subj.get("id")):
+            return out("classify", _ORDER["classify"], f"subject {outputs.get('subject_type')}:{outputs.get('subject_id')}")
+        if outputs.get("trigger") != reference_outputs.get("trigger"):
+            return out("classify", _ORDER["classify"], f"trigger {outputs.get('trigger')}")
+        level = (outputs.get("priority") or {}).get("level")
+        if level != reference_outputs.get("priority_level"):
+            return out("score", _ORDER["score"], f"level {level}")
+        text = outputs.get("text") or {}
+        if "text" in outputs and not (text.get("title") and text.get("call_reason")):
+            return out("write", _ORDER["write"], "no title or call_reason")
+        args = outputs.get("log_signal_args")
+        if "log_signal_args" in outputs and (
+                not args or args.get("trigger") != reference_outputs.get("trigger")
+                or subject_of(args) != (subj.get("type"), subj.get("id"))):
+            return out("commit", _ORDER["commit"], "log_signal arguments differ from the signal")
+        return None
+    exp_stage, exp_order = _expected_stage(reference_outputs.get("reject_reason"))
+    if got == "accept":
+        return out(exp_stage, exp_order, f"accepted, want {reference_outputs.get('reject_reason')}")
+    if outputs.get("reject_reason") == reference_outputs.get("reject_reason"):
+        return None
+    stage, order = _reject_stage(outputs)
+    if exp_order < order:
+        stage, order = exp_stage, exp_order
+    return out(stage, order, f"rejected {outputs.get('reject_reason')}, want {reference_outputs.get('reject_reason')}")
+
+
+def transition_matrix(rows: list[dict]) -> dict:
+    """Failures by (last good stage, first failed stage), with conditional rates.
+
+    rows: [{"outputs", "expected", "error"?}]. Crashed runs are counted apart ("errors"), not in the matrix.
+    reached[s] = cases whose path went past stage s without a failure (all cases for "start"): an accept goes
+    past every stage, a correct reject stops at the stage that decided it, a wrong case at its first failed stage.
+    The rate of a cell is its count / reached[last good stage], i.e. how often a case that reached the
+    transition failed there.
+    """
+    fails, furthest, errors = [], [], 0
+    for r in rows:
+        ff = None if r.get("error") else first_failure_stage(r["outputs"], r["expected"])
+        if r.get("error") or (ff and ff["stage"] == "error"):
+            errors += 1
+            continue
+        fails.append(ff)
+        if ff:
+            furthest.append(ff["order"])
+        elif r["outputs"].get("decision") == "accept":
+            furthest.append(float(len(STAGES)))
+        else:
+            furthest.append(_reject_stage(r["outputs"])[1])
+    n = len(fails)
+    starts = ("start", *STAGES[:-1])
+    reached = {s: sum(1 for f in furthest if f > _ORDER.get(s, -1.0)) for s in starts}
+    counts: dict[tuple[str, str], int] = {}
+    for f in fails:
+        if f:
+            counts[(f["last_good"], f["stage"])] = counts.get((f["last_good"], f["stage"]), 0) + 1
+    cells = [{"last_good": lg, "first_failed": st, "count": c, "reached": reached[lg],
+              "rate": _ratio(c, reached[lg])} for (lg, st), c in sorted(counts.items(), key=lambda kv: (
+                  starts.index(kv[0][0]), STAGES.index(kv[0][1])))]
+    by_stage = {s: sum(c for (_, st), c in counts.items() if st == s) for s in STAGES}
+    return {"taxonomy_version": STAGE_TAXONOMY_VERSION, "cases": n, "failed": sum(by_stage.values()),
+            "errors": errors, "reached": reached, "first_failed": by_stage, "cells": cells}
+
+
+def matrix_markdown(m: dict) -> list[str]:
+    """The matrix as markdown lines: rows = last good stage, columns = first failed stage, 'count (rate)'."""
+    cell = {(c["last_good"], c["first_failed"]): c for c in m["cells"]}
+    lines = [f"Taxonomy v{m['taxonomy_version']}: {m['cases']} cases, {m['failed']} wrong, {m['errors']} errors "
+             "(not in the matrix). Cell: failures (failures / cases that reached the transition).", "",
+             "| last good \\ first failed | reached | " + " | ".join(STAGES) + " |",
+             "|---|---|" + "---|" * len(STAGES)]
+    for lg, reached in m["reached"].items():
+        row = [f"{cell[(lg, s)]['count']} ({cell[(lg, s)]['rate']})" if (lg, s) in cell else "." for s in STAGES]
+        lines.append(f"| {lg} | {reached} | " + " | ".join(row) + " |")
+    lines += ["", "First failed stage: " + ", ".join(f"{s} {v}" for s, v in m["first_failed"].items() if v)
+              if m["failed"] else "First failed stage: none"]
+    return lines
+
+
+def _model_reject(outputs: dict) -> bool:
+    """The model decided the reject (rejected_by, RA-013); older outputs without it are read from the reason."""
+    if outputs.get("rejected_by"):
+        # the gate's no_match and low_confidence stay classify_miss as in D-014: the model's pick or its doubt
+        return outputs["rejected_by"] == "model" or (
+            outputs.get("rejected_at") == "gate" and outputs.get("reject_reason") in {"no_match", "low_confidence"})
+    return outputs.get("reject_reason") in LLM_REASONS
 
 
 RETRIEVAL = [candidate_recall, candidate_mrr]
