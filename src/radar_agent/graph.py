@@ -6,7 +6,8 @@
 
 - retrieve: CRM candidates for the event (retrieval.py, RAG over the CRM snapshot)
 - classify: LLM or baseline decides subject and trigger, or rejects (prompts/classify.md)
-- gate:     code checks on the model's answer: record outside the candidates, low confidence (escalate)
+- gate:     code checks on the model's answer: record outside the candidates, a person matched by name only,
+            low confidence (escalate)
 - verify:   deterministic CRM and radar rules (verify.py), incl. duplicates within the same batch
 - score:    priority P1/P2/P3 with the CRM formula (priority.py)
 - write:    title, call_reason, opening_line (prompts/write_signal.md)
@@ -14,6 +15,16 @@
 
 Escalation (SPEC.md): an `ambiguous` reject or an accept below the confidence floor is not written; it goes to
 the review queue (a local JSONL file) for a person to decide. Traces: docs/05-trace-model.md.
+
+The news text is untrusted input (RA-014, D-015). The defenses are in code, so they hold even when the model
+obeys an instruction hidden in the text:
+- classify: a text that talks to the agent (verify.injection_markers) never reaches the model -> `injection`
+  (escalated); the same source again in the batch (verify.url_key) -> `duplicate`; a company event keeps a
+  contact only when the contact works at that company.
+- gate: a record outside the candidates -> `no_match`; a person whose employer the news does not name ->
+  `ambiguous` (escalated). The model never sets the priority: priority.py computes it from the CRM.
+- verify: source, catalog, applies_to, date, duplicate in the CRM. commit: permissions.py refuses writes
+  without --write.
 """
 
 from __future__ import annotations
@@ -34,6 +45,8 @@ from .models import Candidate, Classification, Event, RadarResult, SignalText
 from .retrieval import retrieve
 
 LLM_REJECT_REASONS = {"no_match", "ambiguous", "no_trigger", "private"}
+# Rejects code decides in classify before the model is called (the gate keeps them as they are).
+CODE_REJECTS = {"duplicate", "injection"}
 
 
 class RadarState(TypedDict, total=False):
@@ -42,6 +55,7 @@ class RadarState(TypedDict, total=False):
     candidates: list[Candidate]
     classification: Classification
     reject_reason: str | None
+    code_reject: str | None  # a reject classify decided in code, before the model (CODE_REJECTS)
     escalated: bool
     session: set  # URLs already handled in this batch (accepted or escalated); one set per run_batch
     priority: object
@@ -99,42 +113,61 @@ class Radar:
             return {"candidates": retrieve(s["event"], snap)}
 
         def n_classify(s: RadarState) -> RadarState:
-            if s["event"].url.strip() in s["session"]:  # same news again in this batch: no model call
-                return {"classification": Classification(decision="reject", reject_reason="duplicate", confidence=1.0)}
-            c = self.brain.classify(s["event"], s["candidates"], s["today"])
+            ev = s["event"]
+            if verify.url_key(ev.url) in s["session"]:  # same news again in this batch: no model call
+                return {"classification": Classification(decision="reject", reject_reason="duplicate", confidence=1.0),
+                        "code_reject": "duplicate"}
+            markers = verify.injection_markers(f"{ev.title}\n{ev.text}", snap)
+            if markers:  # the text talks to the agent: the model never sees it (RA-014)
+                tracing.event("injection_suspected", markers=markers)
+                return {"classification": Classification(decision="reject", reject_reason="injection", confidence=1.0),
+                        "code_reject": "injection"}
+            c = self.brain.classify(ev, s["candidates"], s["today"])
             if c.decision == "accept" and not c.event_date:
-                c.event_date = s["event"].published
+                c.event_date = ev.published
             if c.decision == "accept" and c.contact_id and c.company_id:
-                # log_signal: a person event carries the contact only (the CRM takes the company from it)
                 t = triggers().get(c.trigger or "")
                 if t and t.applies_to != "company":
+                    # log_signal: a person event carries the contact only (the CRM takes the company from it)
                     c.company_id = None
+                elif t and (ct := snap.contacts.get(c.contact_id)) is not None and ct.company_id != c.company_id:
+                    # a company event names a contact only from that company (an id outside the CRM or the
+                    # candidates is left for the gate to refuse)
+                    tracing.event("contact_dropped", contact_id=c.contact_id, company_id=c.company_id)
+                    c.contact_id = None
             return {"classification": c}
 
         def n_gate(s: RadarState) -> RadarState:
             c = s["classification"]
-            allowed = {x.id for x in s["candidates"]}
-            if c.decision == "reject" and c.reject_reason == "duplicate" and s["event"].url.strip() in s["session"]:
-                return {"reject_reason": "duplicate", "escalated": False}
-            if c.decision == "reject":
+            allowed = {x.id: x for x in s["candidates"]}
+            key = verify.url_key(s["event"].url)
+            if s.get("code_reject") in CODE_REJECTS:  # set by code only; a model cannot claim these reasons
+                reason = s["code_reject"]
+            elif c.decision == "reject":
                 reason = c.reject_reason if c.reject_reason in LLM_REJECT_REASONS else "no_trigger"
             elif (c.contact_id and c.contact_id not in allowed) or (c.company_id and c.company_id not in allowed):
                 tracing.event("invalid_record", contact_id=c.contact_id, company_id=c.company_id)
                 reason = "no_match"
+            elif c.contact_id and not _company_event(c) and allowed[c.contact_id].score < 1.0:
+                # Same name is not proof: the news does not name the person's employer from the CRM.
+                tracing.event("name_only_match", contact_id=c.contact_id)
+                reason = "ambiguous"
             elif c.confidence < self.min_confidence:
                 reason = "low_confidence"
             else:
                 return {"reject_reason": None, "escalated": False}
+            if reason == "duplicate":
+                return {"reject_reason": reason, "escalated": False}
             escalated = reason in self.escalate_reasons
             if escalated:
                 tracing.event("escalated", reason=reason, confidence=c.confidence, trigger=c.trigger)
-                s["session"].add(s["event"].url.strip())  # queued once per batch
+                s["session"].add(key)  # queued once per batch
             return {"reject_reason": reason, "escalated": escalated}
 
         def n_verify(s: RadarState) -> RadarState:
             c = s["classification"]
             url = s["event"].url.strip()
-            if url in s["session"]:
+            if verify.url_key(url) in s["session"]:
                 reason = "duplicate"
             else:
                 reason = verify.check(
@@ -171,7 +204,7 @@ class Radar:
             if c.company_id and (not c.contact_id or _company_event(c)):
                 args["company_id"] = c.company_id
             written = False
-            s["session"].add(s["event"].url.strip())
+            s["session"].add(verify.url_key(s["event"].url))
             if self.write:
                 reply = self.crm.log_signal(args) or {}
                 if reply.get("duplicate"):  # the CRM knew this source already: nothing new was written

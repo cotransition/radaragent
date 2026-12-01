@@ -192,7 +192,7 @@
       "wave": 2,
       "lane": "agent",
       "owner": "agent",
-      "status": "todo",
+      "status": "done",
       "depends_on": [
         "RA-012"
       ],
