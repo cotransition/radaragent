@@ -220,6 +220,36 @@
         "run_local and smoke print the matrix: last good stage x first failed stage, count and rate = failures / cases that reached the stage",
         "tests; ruff and pytest green; docs/03-evals.md section with the heuristic baseline matrix"
       ]
+    },
+    {
+      "id": "RA-015",
+      "title": "Owner: OpenRouter key for the LLM gate. RA-014 changed graph.py, verify.py and retrieval.py, so per CLAUDE.md the change ships only after `RADAR_LLM=openrouter python -m evals.run_local` passes evals/thresholds.yaml; the metrics table goes into PR #1. Recommendation: a personal cloud environment 'radaragent' that allows openrouter.ai, with the key saved there as a network secret (not in the Default environment).",
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "kind": "key",
+      "status": "todo",
+      "depends_on": [
+        "RA-014"
+      ],
+      "done_when": [
+        "LLM gate run, table pasted in PR #1"
+      ]
+    },
+    {
+      "id": "RA-016",
+      "title": "Owner decision: a job change (new_role) whose news does not mention the CRM employer now goes to the review queue as ambiguous instead of straight to the CRM (namesake protection from RA-014). Recommendation: yes, keep it; a missed signal costs less than a signal about the wrong person.",
+      "wave": 2,
+      "lane": "owner",
+      "owner": "owner",
+      "kind": "decision",
+      "status": "todo",
+      "depends_on": [
+        "RA-014"
+      ],
+      "done_when": [
+        "answer in docs/decisions.md"
+      ]
     }
   ]
 }
